@@ -1,0 +1,2478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certification IA Générative — Prompt Engineering (45 questions)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e2e0d8;
+    --border2: #c8c5bb;
+    --text: #1a1916;
+    --text2: #5c5a52;
+    --text3: #9a9890;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --blue-border: #bfdbfe;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --green-border: #bbf7d0;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --red-border: #fecaca;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --purple-border: #ddd6fe;
+    --teal: #0d9488;
+    --teal-bg: #f0fdfa;
+    --teal-border: #99f6e4;
+    --pink: #db2777;
+    --pink-bg: #fdf2f8;
+    --pink-border: #fbcfe8;
+    --accent: #2563eb;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .site-header .logo {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .header-right { display: flex; align-items: center; gap: 20px; }
+  .timer-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--surface2);
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+  .timer-display.urgent { color: var(--red); border-color: var(--red-border); background: var(--red-bg); }
+  .progress-text { font-size: 12px; color: var(--text3); }
+
+  /* LAYOUT */
+  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 56px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 16px 14px;
+    position: sticky;
+    top: 56px;
+    height: calc(100vh - 56px);
+    overflow-y: auto;
+  }
+  .sidebar-title {
+    font-size: 11px; font-weight: 600; color: var(--text3);
+    text-transform: uppercase; letter-spacing: .08em;
+    margin-bottom: 10px; padding: 0 4px;
+  }
+  .q-list { display: flex; flex-direction: column; gap: 3px; }
+  .q-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 9px; border-radius: var(--radius-sm);
+    cursor: pointer; border: 1px solid transparent; transition: all .12s;
+  }
+  .q-item:hover { background: var(--surface2); border-color: var(--border); }
+  .q-item.active { background: var(--blue-bg); border-color: var(--blue-border); }
+  .q-item.active .q-num { background: var(--blue); color: #fff; }
+  .q-item.done { background: var(--green-bg); border-color: var(--green-border); }
+  .q-item.done .q-num { background: var(--green); color: #fff; }
+  .q-item.partial { background: var(--amber-bg); border-color: var(--amber-border); }
+  .q-item.partial .q-num { background: var(--amber); color: #fff; }
+  .q-item.failed { background: var(--red-bg); border-color: var(--red-border); }
+  .q-item.failed .q-num { background: var(--red); color: #fff; }
+  .q-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--surface2); font-size: 10.5px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text2); flex-shrink: 0;
+  }
+  .q-meta { flex: 1; min-width: 0; }
+  .q-topic { font-size: 11.5px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q-type-badge { font-size: 9.5px; color: var(--text3); margin-top: 1px; }
+  .sidebar-divider { height: 1px; background: var(--border); margin: 14px 0; }
+  .sidebar-score { background: var(--surface2); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
+  .sidebar-score .score-val { font-size: 24px; font-weight: 600; color: var(--text); }
+  .sidebar-score .score-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* MAIN */
+  .main { padding: 28px 32px; max-width: 820px; }
+
+  /* BADGE */
+  .type-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 600; padding: 4px 10px;
+    border-radius: 20px; margin-bottom: 14px;
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .badge-drag { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+  .badge-order { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); }
+  .badge-tf { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-border); }
+  .badge-mcq { background: var(--pink-bg); color: var(--pink); border: 1px solid var(--pink-border); }
+
+  /* SCENARIO */
+  .scenario-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 14px; }
+  .scenario-label {
+    font-size: 10.5px; font-weight: 600; color: var(--text3);
+    text-transform: uppercase; letter-spacing: .08em;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .scenario-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .scenario-text { font-size: 13.5px; line-height: 1.85; color: var(--text); }
+
+  .task-card {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 13px 16px; margin-bottom: 8px; font-size: 13px; color: var(--text);
+    line-height: 1.65; font-style: italic;
+  }
+  .credit-note { font-size: 11.5px; color: var(--text3); margin-bottom: 16px; }
+
+  /* DRAG & DROP */
+  .drag-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .col-header { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 13px; margin-bottom: 7px; font-size: 12.5px; cursor: grab; color: var(--text);
+    transition: border-color .12s, box-shadow .12s; line-height: 1.5; user-select: none;
+  }
+  .card:hover { border-color: var(--border2); }
+  .card:active { cursor: grabbing; }
+  .card.dragging { opacity: .35; border-style: dashed; }
+  .prom-lbl { font-size: 12px; color: var(--text2); line-height: 1.5; margin-bottom: 4px; }
+  .dropzone {
+    min-height: 50px; border: 1.5px dashed var(--border2); border-radius: var(--radius-sm);
+    margin-bottom: 10px; padding: 6px; background: var(--bg);
+    transition: border-color .12s, background .12s;
+  }
+  .dropzone.over { border-color: var(--blue); background: var(--blue-bg); }
+  .dropzone .card { cursor: default; margin-bottom: 0; }
+
+  /* ORDER */
+  .order-list { margin-bottom: 16px; }
+  .order-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 11px 14px; margin-bottom: 7px; font-size: 13px; cursor: grab;
+    display: flex; align-items: flex-start; gap: 12px; color: var(--text);
+    line-height: 1.55; transition: border-color .12s; user-select: none;
+  }
+  .order-item:hover { border-color: var(--border2); }
+  .order-item.drag-over { border-color: var(--blue); background: var(--blue-bg); }
+  .order-item:active { cursor: grabbing; }
+  .order-num {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--surface2);
+    font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+    color: var(--text2); flex-shrink: 0; margin-top: 1px; font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* TRUE/FALSE */
+  .tf-list { margin-bottom: 16px; }
+  .tf-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px 16px; margin-bottom: 8px; }
+  .tf-stmt { font-size: 13px; line-height: 1.65; color: var(--text); margin-bottom: 10px; }
+  .tf-num { font-weight: 600; color: var(--text3); margin-right: 4px; }
+  .tf-btns { display: flex; gap: 8px; }
+  .tf-btn {
+    padding: 6px 20px; border-radius: 20px; font-size: 12.5px; cursor: pointer;
+    border: 1px solid var(--border2); background: var(--surface2); color: var(--text2);
+    font-weight: 500; transition: all .12s; font-family: 'Inter', sans-serif;
+  }
+  .tf-btn:hover { border-color: var(--border2); background: var(--bg); }
+  .tf-btn.sel-v { background: var(--green); color: #fff; border-color: var(--green); }
+  .tf-btn.sel-f { background: var(--red); color: #fff; border-color: var(--red); }
+
+  /* MCQ (checkbox) */
+  .mcq-list { margin-bottom: 6px; }
+  .mcq-hint { font-size: 11.5px; color: var(--text3); margin-bottom: 10px; font-style: italic; }
+  .mcq-option {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 12px 14px; margin-bottom: 8px; font-size: 13px; line-height: 1.6;
+    cursor: pointer; display: flex; align-items: flex-start; gap: 12px;
+    color: var(--text); transition: all .12s; user-select: none;
+  }
+  .mcq-option:hover { border-color: var(--border2); background: var(--surface2); }
+  .mcq-option.selected { border-color: var(--blue); background: var(--blue-bg); }
+  .mcq-box {
+    width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--border2);
+    background: var(--surface); flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff;
+    transition: all .12s;
+  }
+  .mcq-option.selected .mcq-box { background: var(--blue); border-color: var(--blue); }
+  .mcq-option.selected .mcq-box::after { content: '✓'; }
+
+  /* RESULT BANNER */
+  .result-banner { padding: 12px 16px; border-radius: var(--radius-sm); font-size: 13px; line-height: 1.6; margin-bottom: 16px; display: none; }
+  .result-banner.show { display: block; }
+  .result-banner.ok { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .result-banner.partial { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .result-banner.bad { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+  /* ACTIONS */
+  .actions { display: flex; gap: 10px; justify-content: flex-end; padding-top: 16px; border-top: 1px solid var(--border); }
+  .btn {
+    padding: 9px 20px; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer;
+    border: 1px solid var(--border2); background: var(--surface); color: var(--text);
+    font-weight: 500; transition: all .12s; font-family: 'Inter', sans-serif;
+  }
+  .btn:hover { background: var(--surface2); }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-primary:hover { background: #1d4ed8; }
+
+  /* FINAL SCORE */
+  .final-wrap { padding: 40px 0; text-align: center; }
+  .final-pct { font-size: 64px; font-weight: 600; color: var(--text); line-height: 1; margin-bottom: 8px; }
+  .final-sub { font-size: 15px; color: var(--text2); margin-bottom: 32px; }
+  .final-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 8px; margin-bottom: 28px; }
+  .final-cell { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 6px; text-align: center; }
+  .final-cell .fc-q { font-size: 10px; color: var(--text3); margin-bottom: 4px; }
+  .final-cell .fc-s { font-size: 16px; font-weight: 600; }
+  .final-by-topic { text-align: left; max-width: 500px; margin: 0 auto 24px; }
+  .final-by-topic h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); margin-bottom: 10px; }
+  .topic-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+  .topic-row span:last-child { font-weight: 600; }
+
+  #question-panel { min-height: 400px; }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .main { padding: 16px; }
+    .drag-layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo"><div class="logo-dot"></div>Certiport — IA Générative · Prompt Engineering</div>
+  <div class="header-right">
+    <span class="progress-text" id="progress-text">Question 1 / 45</span>
+    <div class="timer-display" id="timer">00:50:00</div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">Questions</div>
+    <div class="q-list" id="q-list"></div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-score">
+      <div class="score-val" id="sidebar-score">—</div>
+      <div class="score-lbl">Score actuel</div>
+    </div>
+  </aside>
+  <main class="main">
+    <div id="question-panel"></div>
+  </main>
+</div>
+
+<script>
+/* ===================== QUESTION DATA ===================== */
+const Qs = [
+  {
+    "type": "drag",
+    "category": "Marketing & communication",
+    "topic": "Marketing hôtelier",
+    "scenario": "Une directrice marketing dans une chaîne hôtelière internationale souhaite automatiser la création de campagnes publicitaires personnalisées pour chaque destination. Sa base de données contient pour chaque hôtel : le nom et la localisation de l'établissement, la catégorie (boutique, resort, affaires), la saison haute, les équipements phares (piscine, spa, golf, plage privée), le prix moyen par nuit, la clientèle cible (familles, couples, voyageurs d'affaires) et les avis clients les mieux notés. Elle veut que l'IA génère des textes publicitaires percutants, adaptés à chaque canal (Instagram, email, Google Ads) et cohérents avec le positionnement premium de la marque.",
+    "task": "La directrice veut vérifier que chaque texte publicitaire est personnalisé et précis. Faites glisser chaque en-tête de données vers l'invite correspondante.",
+    "leftLabel": "En-têtes de table",
+    "rightLabel": "Invites",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Nom de l'hôtel, localisation, catégorie"
+      },
+      {
+        "id": "h2",
+        "text": "Équipements phares, avis clients étoilés"
+      },
+      {
+        "id": "h3",
+        "text": "Clientèle cible, saison haute"
+      },
+      {
+        "id": "h4",
+        "text": "Prix moyen par nuit, offres spéciales"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "Rédigez une accroche Instagram de 3 lignes valorisant l'expérience unique de cet établissement :",
+        "answer": "h2"
+      },
+      {
+        "id": "p2",
+        "label": "Créez un objet d'email personnalisé selon le segment de clientèle et la période idéale de visite :",
+        "answer": "h3"
+      },
+      {
+        "id": "p3",
+        "label": "Rédigez un titre Google Ads avec mention de la destination et du positionnement :",
+        "answer": "h1"
+      },
+      {
+        "id": "p4",
+        "label": "Proposez une offre promotionnelle avec appel à l'action et tarif mis en valeur :",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "order",
+    "category": "Cybersécurité",
+    "topic": "Cybersécurité bancaire",
+    "scenario": "Un responsable cybersécurité dans une banque régionale doit former ses équipes à la rédaction d'invites efficaces pour un assistant IA interne utilisé lors d'incidents de sécurité. Cet assistant aide à analyser les alertes, rédiger des rapports d'incidents et proposer des plans de remédiation. Lors d'un exercice de simulation, une attaque par phishing ciblant des responsables financiers est détectée. L'équipe doit soumettre une invite bien structurée à l'IA pour obtenir une analyse complète et un plan d'action clair. Une invite mal ordonnée produit des réponses incohérentes ou incomplètes qui peuvent ralentir la réponse à l'incident.",
+    "task": "Remettez les étapes de construction de l'invite dans le bon ordre logique pour qu'elle soit efficace et produise une réponse exploitable par l'équipe de sécurité.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Décrire le rôle de l'IA : 'Tu es un expert en cybersécurité bancaire spécialisé en réponse aux incidents.'"
+      },
+      {
+        "id": "s2",
+        "text": "Fournir le contexte factuel de l'incident : type d'attaque, vecteur utilisé, systèmes affectés, horodatage."
+      },
+      {
+        "id": "s3",
+        "text": "Préciser le format de sortie attendu : rapport structuré avec résumé exécutif, analyse technique, impact et recommandations."
+      },
+      {
+        "id": "s4",
+        "text": "Demander explicitement l'analyse : 'Analyse cet incident et identifie les indicateurs de compromission potentiels.'"
+      },
+      {
+        "id": "s5",
+        "text": "Ajouter les contraintes : 'Réponds en français, niveau de détail expert, sans jargon inutile, en moins de 500 mots.'"
+      }
+    ],
+    "correctOrder": [
+      "s1",
+      "s2",
+      "s4",
+      "s3",
+      "s5"
+    ],
+    "userOrder": [
+      "s5",
+      "s1",
+      "s4",
+      "s2",
+      "s3"
+    ]
+  },
+  {
+    "type": "tf",
+    "category": "Santé & médecine",
+    "topic": "Santé & IA médicale",
+    "scenario": "Une startup de santé numérique développe un assistant IA destiné aux médecins généralistes pour les aider à rédiger des ordonnances, résumer des consultations et rechercher des interactions médicamenteuses. L'équipe produit doit former les médecins à l'utilisation correcte des invites pour garantir des sorties fiables et sécurisées. Plusieurs affirmations circulent en interne sur les bonnes pratiques du prompt engineering dans ce contexte médical critique. La direction souhaite valider lesquelles sont correctes avant de les inclure dans le guide de formation officiel.",
+    "task": "Pour chaque affirmation, indiquez si elle est Vraie ou Fausse selon les principes du prompt engineering appliqué à l'IA générative en contexte médical.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Inclure le rôle explicite de l'IA dans l'invite (ex: 'Tu es un médecin expert') améliore la précision et la pertinence médicale des réponses générées.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Plus une invite est longue et détaillée, plus l'IA sera toujours plus précise : la longueur de l'invite est le facteur le plus important de la qualité du résultat.",
+        "answer": false
+      },
+      {
+        "id": "t3",
+        "text": "Spécifier le format de sortie attendu (ex: liste structurée, tableau, paragraphe) dans l'invite aide l'IA à produire des réponses directement exploitables par le médecin.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "Une invite qui demande à l'IA de 'toujours confirmer le diagnostic du médecin sans le remettre en question' est une bonne pratique pour les outils médicaux.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "Fournir des exemples de sorties souhaitées directement dans l'invite (few-shot prompting) est une technique efficace pour guider le modèle vers le format attendu.",
+        "answer": true
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "Éthique & gouvernance de l'IA",
+    "topic": "Conception d'une charte d'utilisation de l'IA en entreprise",
+    "multi": true,
+    "scenario": "Le comité de direction d'une entreprise de conseil de taille moyenne (200 employés) souhaite rédiger une charte interne d'utilisation de l'IA générative. Plusieurs incidents ont déjà eu lieu : un consultant a partagé un extrait de contrat client confidentiel avec un outil d'IA en ligne pour obtenir une reformulation, un autre a présenté un texte généré par l'IA comme entièrement rédigé par lui sans vérification, et un troisième a utilisé l'IA pour générer des statistiques de marché qui se sont révélées fausses lors d'une présentation client. La directrice des ressources humaines, en collaboration avec le service juridique, prépare une liste de principes à inclure dans la charte.",
+    "task": "Cochez toutes les pratiques qui devraient figurer comme principes obligatoires dans cette charte d'utilisation de l'IA générative en entreprise.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Ne jamais transmettre à un outil d'IA externe des informations confidentielles ou des données personnelles de clients sans anonymisation préalable.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "Vérifier systématiquement les faits, chiffres et sources générés par l'IA avant de les utiliser dans un document destiné à un client.",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Autoriser les employés à présenter un contenu généré par l'IA comme étant entièrement de leur propre rédaction, tant que le résultat final est satisfaisant.",
+        "correct": false
+      },
+      {
+        "id": "o4",
+        "text": "Encourager les employés à utiliser systématiquement le compte personnel gratuit d'un outil d'IA grand public pour tous les documents internes, y compris confidentiels, car cela ne coûte rien à l'entreprise.",
+        "correct": false
+      },
+      {
+        "id": "o5",
+        "text": "Former les employés à reconnaître les hallucinations possibles de l'IA et à croiser les informations critiques avec des sources fiables.",
+        "correct": true
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "drag",
+    "category": "Service client",
+    "topic": "Service client & e-commerce",
+    "scenario": "Le directeur de l'expérience client d'une grande plateforme e-commerce spécialisée dans l'électronique grand public veut déployer un agent IA conversationnel pour gérer les demandes après-vente. La base de données client contient : l'historique des commandes de chaque client (produits achetés, dates, montants), le statut actuel des livraisons, les réclamations ouvertes, la politique de retour et remboursement de l'entreprise, le profil du client (fidélité, segment, langue préférée) et les notes des interactions précédentes avec le service client. L'agent IA doit répondre de manière personnalisée, empathique et proposer des solutions concrètes sans escalader inutilement vers un agent humain.",
+    "task": "Associez chaque en-tête de données à l'invite qui lui correspond pour que les réponses de l'agent IA soient personnalisées et opérationnelles.",
+    "leftLabel": "En-têtes de table",
+    "rightLabel": "Invites",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Statut de livraison, date estimée"
+      },
+      {
+        "id": "h2",
+        "text": "Politique de retour, conditions d'éligibilité"
+      },
+      {
+        "id": "h3",
+        "text": "Profil client, langue préférée, segment fidélité"
+      },
+      {
+        "id": "h4",
+        "text": "Historique des réclamations, notes précédentes"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "Répondez au client qui demande où est son colis, en indiquant l'état et la date prévue :",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "Expliquez clairement au client s'il peut retourner son produit et comment procéder :",
+        "answer": "h2"
+      },
+      {
+        "id": "p3",
+        "label": "Adaptez le ton, la langue et le niveau de courtoisie selon le profil et la valeur du client :",
+        "answer": "h3"
+      },
+      {
+        "id": "p4",
+        "label": "Personnalisez la réponse en tenant compte des échanges antérieurs pour éviter les répétitions :",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "order",
+    "category": "Médias & rédaction",
+    "topic": "Journalisme & rédaction",
+    "scenario": "Une rédactrice en chef d'un journal économique en ligne forme ses journalistes juniors à l'utilisation d'un assistant IA pour accélérer la production d'articles d'analyse. Elle remarque que les journalistes obtiennent des articles génériques et peu utiles parce qu'ils ne structurent pas correctement leurs invites. Pour un article sur l'impact de la hausse des taux d'intérêt sur les PME marocaines, elle veut montrer comment construire une invite professionnelle qui produira un article structuré, factuel, avec des angles d'analyse originaux et un ton adapté à un lectorat de dirigeants d'entreprise.",
+    "task": "Remettez dans l'ordre correct les composants de cette invite professionnelle pour obtenir un article de qualité journalistique.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Définir le rôle : 'Tu es journaliste économique senior spécialisé en finances d'entreprise et marchés émergents.'"
+      },
+      {
+        "id": "s2",
+        "text": "Fournir le contexte et les données clés : taux directeur actuel, secteurs les plus impactés, chiffres récents disponibles."
+      },
+      {
+        "id": "s3",
+        "text": "Formuler la demande principale : 'Rédige un article d'analyse de 600 mots sur l'impact de la hausse des taux sur les PME marocaines.'"
+      },
+      {
+        "id": "s4",
+        "text": "Préciser la structure attendue : introduction accrocheuse, 3 angles d'analyse distincts, témoignage fictif d'un dirigeant, conclusion prospective."
+      },
+      {
+        "id": "s5",
+        "text": "Ajouter les contraintes de style : 'Ton factuel mais accessible, évite le jargon financier, cible des dirigeants non-spécialistes.'"
+      }
+    ],
+    "correctOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "userOrder": [
+      "s4",
+      "s3",
+      "s5",
+      "s2",
+      "s1"
+    ]
+  },
+  {
+    "type": "tf",
+    "category": "Ressources humaines",
+    "topic": "RH & recrutement",
+    "scenario": "Une DRH d'un groupe industriel franco-tunisien souhaite intégrer l'IA générative dans le processus de recrutement. L'IA sera utilisée pour présélectionner des CVs, rédiger des questions d'entretien personnalisées et générer des comptes rendus d'évaluation. Avant le déploiement, la DRH organise une session de validation avec l'équipe RH pour s'assurer que les pratiques de prompting utilisées respectent les bonnes pratiques éthiques et techniques. Plusieurs affirmations sont soumises à l'équipe pour discussion. Il est crucial d'identifier les affirmations correctes pour éviter des biais algorithmiques et des pratiques discriminatoires dans le recrutement.",
+    "task": "Indiquez si chaque affirmation sur l'utilisation du prompt engineering en RH est Vraie ou Fausse.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Pour éviter les biais dans la présélection de CVs, l'invite doit explicitement demander à l'IA d'ignorer les informations liées au genre, à l'origine ou à l'âge des candidats.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Une invite demandant à l'IA de 'choisir le meilleur candidat parmi ces CVs' est suffisamment précise pour garantir une sélection objective et non biaisée.",
+        "answer": false
+      },
+      {
+        "id": "t3",
+        "text": "Inclure dans l'invite les critères de compétences techniques et comportementales spécifiques au poste améliore la pertinence des questions d'entretien générées.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "L'IA générative peut remplacer totalement le jugement humain dans les décisions finales d'embauche si l'invite est suffisamment bien construite.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "Spécifier dans l'invite le niveau de poste, le secteur et la culture d'entreprise aide l'IA à adapter le ton et le contenu des comptes rendus d'évaluation.",
+        "answer": true
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "Biais algorithmique",
+    "topic": "Détection de biais dans un système de notation d'assurance",
+    "multi": true,
+    "scenario": "Une compagnie d'assurance auto utilise un assistant IA générative pour aider les souscripteurs à rédiger des justifications de tarification personnalisée pour chaque client, à partir de données telles que : l'âge du conducteur, le quartier de résidence, le type de véhicule, l'historique de sinistres, le sexe et la profession déclarée. Une analyse interne a révélé que les justifications générées par l'IA pour certains profils contenaient des formulations qui pourraient être perçues comme discriminatoires si elles étaient communiquées telles quelles aux clients. L'équipe conformité doit identifier les pratiques à risque dans la formulation des invites.",
+    "task": "Cochez toutes les situations suivantes qui représentent un risque de biais discriminatoire dans ce contexte d'assurance, nécessitant une vigilance particulière dans la formulation de l'invite.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Une invite qui demande à l'IA de justifier une surprime en mentionnant explicitement le quartier de résidence comme facteur de 'profil de risque', alors que ce quartier est fortement corrélé à l'origine socio-économique des habitants.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "Une invite qui demande à l'IA de justifier la tarification uniquement sur la base de critères objectifs liés au risque (historique de sinistres, type de véhicule, kilométrage annuel).",
+        "correct": false
+      },
+      {
+        "id": "o3",
+        "text": "Une invite qui demande à l'IA de rédiger une justification mentionnant la profession du client de manière à suggérer un jugement sur sa fiabilité personnelle plutôt que sur des données actuarielles.",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "Une invite qui demande à l'IA de vérifier si la différence de tarification entre deux profils similaires (même risque actuariel) pourrait reposer sur des critères comme le sexe ou l'origine, avant validation.",
+        "correct": false
+      },
+      {
+        "id": "o5",
+        "text": "Une invite qui demande à l'IA de systématiquement appliquer une majoration aux clients dont le nom suggère une origine étrangère, car cela 'reflète des tendances observées dans les données historiques'.",
+        "correct": true
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "drag",
+    "category": "Éducation",
+    "topic": "Éducation & EdTech",
+    "scenario": "Le directeur pédagogique d'une plateforme d'apprentissage en ligne pour adultes (formation continue) veut déployer un tuteur IA adaptatif. La plateforme couvre des domaines variés : langues, comptabilité, management, informatique et droit des affaires. La base de données de la plateforme contient pour chaque apprenant : son niveau actuel évalué par un test diagnostique, ses objectifs d'apprentissage déclarés, son rythme de progression (nombre d'heures par semaine disponibles), les modules déjà complétés avec les scores obtenus, les points de difficulté identifiés et son style d'apprentissage préféré (visuel, pratique, théorique). Le tuteur IA doit générer des exercices personnalisés, des explications adaptées et des feedbacks motivants.",
+    "task": "Faites glisser l'en-tête de données approprié vers chaque invite pédagogique pour que le tuteur IA produise du contenu réellement adaptatif.",
+    "leftLabel": "En-têtes de table",
+    "rightLabel": "Invites",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Niveau actuel, modules complétés, scores"
+      },
+      {
+        "id": "h2",
+        "text": "Points de difficulté identifiés, erreurs récurrentes"
+      },
+      {
+        "id": "h3",
+        "text": "Style d'apprentissage préféré, rythme disponible"
+      },
+      {
+        "id": "h4",
+        "text": "Objectifs d'apprentissage déclarés, délai cible"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "Génère 5 exercices ciblant spécifiquement les lacunes persistantes de cet apprenant :",
+        "answer": "h2"
+      },
+      {
+        "id": "p2",
+        "label": "Propose un plan de révision hebdomadaire adapté au temps disponible et au mode d'apprentissage préféré :",
+        "answer": "h3"
+      },
+      {
+        "id": "p3",
+        "label": "Rédige un feedback motivant qui positionne l'apprenant par rapport à sa progression et aux prochaines étapes :",
+        "answer": "h1"
+      },
+      {
+        "id": "p4",
+        "label": "Crée une feuille de route d'apprentissage sur 3 mois alignée sur les ambitions déclarées de l'apprenant :",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "order",
+    "category": "Logistique & supply chain",
+    "topic": "Logistique & supply chain",
+    "scenario": "Le responsable des opérations d'une entreprise de distribution alimentaire gère un réseau de 45 entrepôts régionaux. Il veut utiliser un assistant IA pour optimiser les communications internes lors de perturbations de la chaîne d'approvisionnement (ruptures de stock, retards fournisseurs, pics de demande imprévus). Lors d'une rupture critique de stock sur un produit clé, il doit produire rapidement une invite qui permettra à l'IA de générer : une analyse de l'impact, une liste de solutions alternatives classées par priorité et un message de communication aux équipes commerciales. La qualité de l'invite détermine la rapidité et la fiabilité de la réponse obtenue en situation de crise.",
+    "task": "Ordonnez les éléments de l'invite dans la séquence la plus efficace pour obtenir une réponse opérationnelle rapide en situation de crise logistique.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Poser le rôle : 'Tu es un expert en gestion de crise logistique et supply chain avec 15 ans d'expérience en distribution alimentaire.'"
+      },
+      {
+        "id": "s2",
+        "text": "Décrire la situation d'urgence : produit concerné, volume de rupture, entrepôts impactés, délai fournisseur, niveau de stock de sécurité restant."
+      },
+      {
+        "id": "s3",
+        "text": "Demander les livrables précis : analyse d'impact (48h, 7 jours), 3 solutions alternatives classées par coût et délai, et message email pour les équipes commerciales."
+      },
+      {
+        "id": "s4",
+        "text": "Préciser les contraintes opérationnelles : budget maximal de réapprovisionnement d'urgence, fournisseurs alternatifs homologués disponibles."
+      },
+      {
+        "id": "s5",
+        "text": "Spécifier le format : réponse en 3 sections numérotées, bullet points pour les solutions, email prêt à copier-coller en dernière section."
+      }
+    ],
+    "correctOrder": [
+      "s1",
+      "s2",
+      "s4",
+      "s3",
+      "s5"
+    ],
+    "userOrder": [
+      "s4",
+      "s2",
+      "s5",
+      "s3",
+      "s1"
+    ]
+  },
+  {
+    "type": "tf",
+    "category": "Finance & investissement",
+    "topic": "Finance & analyse de données",
+    "scenario": "Un analyste financier senior dans un fonds d'investissement régional veut utiliser un LLM pour analyser des rapports annuels d'entreprises cotées, identifier des signaux financiers et rédiger des notes de synthèse pour les gérants de portefeuille. Avant d'automatiser ce processus, il doit valider avec son équipe les bonnes pratiques de prompting pour garantir la fiabilité des analyses produites. L'enjeu est important : une mauvaise invite peut conduire à des analyses erronées qui influencent des décisions d'investissement représentant plusieurs millions d'euros. L'équipe examine une liste d'affirmations sur l'utilisation optimale des invites dans ce contexte financier.",
+    "task": "Évaluez chaque affirmation : est-elle Vraie ou Fausse dans le contexte du prompt engineering pour l'analyse financière ?",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Demander à l'IA de 'citer les sources et les numéros de page du rapport' dans l'invite aide à vérifier les affirmations et réduit les risques d'hallucination.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Une invite de type 'Dis-moi si cette entreprise est un bon investissement' est suffisante pour obtenir une analyse financière fiable et exploitable.",
+        "answer": false
+      },
+      {
+        "id": "t3",
+        "text": "Fournir des exemples de notes d'analyse précédentes approuvées dans l'invite (few-shot) permet d'aligner le format et le niveau de rigueur des nouvelles analyses.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "L'IA générative peut inventer des données financières plausibles si elles ne sont pas disponibles dans le document fourni, ce qui est acceptable pour les premières estimations.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "Segmenter l'analyse en plusieurs invites spécialisées (liquidité, rentabilité, endettement) produit généralement des résultats plus précis qu'une seule invite globale.",
+        "answer": true
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "Hallucinations de l'IA",
+    "topic": "Identifier les signes d'une hallucination dans un rapport scientifique",
+    "multi": true,
+    "scenario": "Une chercheuse en environnement utilise un assistant IA pour synthétiser des articles scientifiques sur l'impact du changement climatique sur la biodiversité marine en Méditerranée, afin de préparer une présentation pour un colloque. En relisant le texte généré, elle remarque plusieurs éléments qui lui semblent suspects et qu'elle ne reconnaît pas de sa lecture habituelle de la littérature scientifique sur le sujet. Elle doit identifier les signaux d'alerte typiques d'une hallucination avant de les intégrer dans sa présentation devant des pairs experts.",
+    "task": "Cochez tous les éléments suivants qui constituent des signaux d'alerte typiques d'une possible hallucination de l'IA dans ce contexte scientifique.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Le texte cite une étude avec un titre, des auteurs et une année très précis, mais la chercheuse n'a jamais entendu parler de cette étude malgré sa connaissance approfondie du domaine.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "Le texte présente un consensus scientifique connu (par exemple, l'acidification des océans affecte les coraux) en des termes similaires à ce que la chercheuse a déjà lu dans plusieurs sources fiables.",
+        "correct": false
+      },
+      {
+        "id": "o3",
+        "text": "Le texte mentionne un pourcentage très spécifique ('la population de telle espèce a diminué de 34,2% entre 2015 et 2023') sans indiquer la source de cette statistique.",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "Le texte attribue une découverte majeure à un laboratoire de recherche dont le nom semble plausible mais que la chercheuse ne parvient pas à retrouver dans les annuaires d'institutions de recherche.",
+        "correct": true
+      },
+      {
+        "id": "o5",
+        "text": "Le texte indique clairement 'je ne dispose pas de données précises sur ce point spécifique, il est recommandé de vérifier directement dans la littérature récente'.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "drag",
+    "category": "Ressources humaines",
+    "topic": "RH – fiches de poste",
+    "scenario": "Une responsable RH dans une grande entreprise de logistique cherche à automatiser la rédaction des fiches de poste pour des profils techniques. Elle dispose d'une base de données contenant pour chaque poste : l'intitulé du rôle, le département, les compétences requises, le niveau d'expérience demandé (junior, senior, expert), les missions principales et la fourchette salariale. Elle souhaite utiliser un modèle d'IA générative pour produire des annonces d'emploi professionnelles, bien structurées et attractives pour des candidats qualifiés. Le modèle doit générer des annonces adaptées au ton de l'entreprise et inclure une accroche percutante, les missions détaillées, le profil recherché et les avantages proposés.",
+    "task": "Faites glisser chaque en-tête de données vers l'invite correspondante pour que les offres d'emploi générées soient précises et complètes.",
+    "leftLabel": "En-têtes de table",
+    "rightLabel": "Invites",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Intitulé du poste, département"
+      },
+      {
+        "id": "h2",
+        "text": "Niveau d'expérience, compétences requises"
+      },
+      {
+        "id": "h3",
+        "text": "Fourchette salariale, avantages sociaux"
+      },
+      {
+        "id": "h4",
+        "text": "Missions principales, livrables attendus"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "Rédigez une accroche percutante pour ce poste en valorisant la mission et le positionnement de l'entreprise :",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "Décrivez le profil idéal du candidat en précisant les exigences techniques et comportementales :",
+        "answer": "h2"
+      },
+      {
+        "id": "p3",
+        "label": "Listez les missions et responsabilités principales associées à ce rôle de manière détaillée :",
+        "answer": "h4"
+      },
+      {
+        "id": "p4",
+        "label": "Présentez le package de rémunération et les avantages proposés pour attirer les meilleurs profils :",
+        "answer": "h3"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "order",
+    "category": "Santé & médecine",
+    "topic": "Médecine – compte rendu de consultation",
+    "scenario": "Un médecin généraliste dans une clinique privée veut utiliser un assistant IA pour rédiger des résumés de consultations médicales à partir de notes brèves dictées pendant la visite. La base de données clinique contient pour chaque patient : l'âge, le sexe, les antécédents médicaux, les symptômes rapportés lors de la consultation, les résultats des examens réalisés, le diagnostic posé, le traitement prescrit (médicaments, posologies, durée) et les recommandations de suivi. L'IA doit produire un compte rendu médical structuré, clair et conforme aux standards du dossier patient électronique, tout en respectant la terminologie médicale appropriée.",
+    "task": "Remettez dans le bon ordre les sections d'une invite médicale bien structurée pour obtenir un compte rendu complet et conforme aux standards.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Définir le rôle : 'Tu es un médecin rédacteur spécialisé en documentation clinique et comptes rendus de consultation.'"
+      },
+      {
+        "id": "s2",
+        "text": "Fournir les données patient : âge, sexe, antécédents médicaux pertinents, traitements en cours."
+      },
+      {
+        "id": "s3",
+        "text": "Décrire la consultation : symptômes rapportés, résultats des examens réalisés lors de la visite."
+      },
+      {
+        "id": "s4",
+        "text": "Préciser le diagnostic et la décision thérapeutique : diagnostic retenu, traitement prescrit avec posologies et durée."
+      },
+      {
+        "id": "s5",
+        "text": "Demander le format de sortie : compte rendu structuré en 4 sections (motif, examen clinique, diagnostic, plan de soins), style médical sobre."
+      }
+    ],
+    "correctOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "userOrder": [
+      "s2",
+      "s5",
+      "s1",
+      "s4",
+      "s3"
+    ]
+  },
+  {
+    "type": "tf",
+    "category": "Éthique & gouvernance de l'IA",
+    "topic": "Éthique IA & service public",
+    "scenario": "Un comité d'éthique de l'IA dans une administration publique évalue les pratiques de prompt engineering utilisées par différents services gouvernementaux qui déploient des assistants IA pour traiter des demandes de citoyens (allocations sociales, permis, réclamations). Le comité constate des pratiques très hétérogènes et potentiellement risquées. Certains services utilisent des invites qui peuvent induire des biais, violer la vie privée ou produire des résultats discriminatoires. Le comité doit former les agents publics aux bonnes pratiques éthiques du prompting et valider une liste de principes avant de les inscrire dans la charte officielle d'utilisation de l'IA.",
+    "task": "Pour chaque principe, déterminez s'il est Vrai (bonne pratique éthique) ou Faux (mauvaise pratique ou affirmation incorrecte).",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Inclure dans l'invite une instruction explicite de 'traiter tous les citoyens de manière équitable sans distinction' contribue à réduire les biais de traitement discriminatoire.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Il est acceptable d'inclure des données personnelles sensibles de citoyens (numéro de sécurité sociale, données de santé) directement dans les invites envoyées à un LLM commercial.",
+        "answer": false
+      },
+      {
+        "id": "t3",
+        "text": "Une invite qui demande à l'IA de 'toujours approuver les demandes pour éviter les plaintes' est une optimisation efficace du service public.",
+        "answer": false
+      },
+      {
+        "id": "t4",
+        "text": "Tester les invites avec des cas limites et des profils de citoyens variés avant le déploiement permet de détecter des biais potentiels dans les réponses générées.",
+        "answer": true
+      },
+      {
+        "id": "t5",
+        "text": "Le fait qu'une invite soit techniquement bien construite (rôle, contexte, format) garantit automatiquement qu'elle est éthique et conforme au droit des données personnelles.",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "Protection des données & vie privée",
+    "topic": "Choix d'un outil d'IA pour un cabinet médical",
+    "multi": false,
+    "scenario": "Le gérant d'un cabinet médical de groupe (5 médecins, secrétariat partagé) souhaite équiper son secrétariat d'un assistant IA pour aider à la rédaction de courriers types aux patients et aux organismes de sécurité sociale. Deux options sont proposées par un prestataire informatique : Option A, un outil d'IA générative grand public gratuit accessible via un simple compte web, sans contrat spécifique de traitement de données, où les conversations peuvent être utilisées pour améliorer le modèle ; Option B, un outil d'IA proposé par un éditeur spécialisé en logiciels médicaux, avec un contrat de sous-traitance conforme au RGPD, hébergement des données en Europe, et garantie que les données ne sont jamais utilisées pour l'entraînement de modèles tiers.",
+    "task": "Quelle est la recommandation la plus appropriée concernant le choix de l'outil pour ce cabinet médical, compte tenu des obligations de confidentialité médicale et de protection des données ?",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Choisir l'Option A car elle est gratuite, et demander simplement aux secrétaires de ne jamais mentionner le nom complet des patients dans leurs requêtes.",
+        "correct": false
+      },
+      {
+        "id": "o2",
+        "text": "Choisir l'Option B, car elle offre des garanties contractuelles de protection des données de santé conformes au RGPD, même si elle a un coût ; c'est un prérequis pour ce type de données sensibles.",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Le choix entre A et B n'a pas d'importance tant que l'outil produit des textes de bonne qualité, car la qualité rédactionnelle prime sur les considérations contractuelles.",
+        "correct": false
+      },
+      {
+        "id": "o4",
+        "text": "Choisir l'Option A et compenser le risque en formant le personnel à écrire plus vite manuellement pour les cas les plus sensibles uniquement.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "drag",
+    "category": "Immobilier & analyse de données",
+    "topic": "Analyse immobilière",
+    "scenario": "Un chercheur en sciences sociales dispose d'un vaste ensemble de données sur le logement pour les ventes avant 2020. Chaque maison est située au centre-ville, en banlieue ou dans une zone urbaine périphérique. Le jeu de données contient pour chaque transaction : le prix de vente, le nombre de chambres, le nombre de salles de bain, la surface habitable en pieds carrés, l'année de construction et le type d'emplacement (urbain ou suburbain). Le chercheur veut utiliser l'IA générative pour effectuer plusieurs tâches d'analyse à partir de ces données, et doit vérifier la pertinence des résultats produits par l'outil d'IA.",
+    "task": "Identifiez les en-têtes de table requis que vous pouvez utiliser pour vérifier le travail effectué par un outil d'IA. Faites glisser chaque en-tête vers l'invite où il doit être inclus pour que la sortie soit précise.",
+    "leftLabel": "En-têtes de table",
+    "rightLabel": "Invites",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Année de construction, type de quartier"
+      },
+      {
+        "id": "h2",
+        "text": "Type d'emplacement, prix, surface"
+      },
+      {
+        "id": "h3",
+        "text": "Chambres, salles de bain, surface en pieds carrés, emplacement"
+      },
+      {
+        "id": "h4",
+        "text": "Type d'emplacement, prix, chambres, année de construction"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "Identifiez la propriété la plus récente dans chaque type de quartier :",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "Déterminez la corrélation entre la taille, le nombre de pièces et l'emplacement :",
+        "answer": "h3"
+      },
+      {
+        "id": "p3",
+        "label": "Trouvez le prix moyen par mètre carré pour chaque type d'emplacement :",
+        "answer": "h2"
+      },
+      {
+        "id": "p4",
+        "label": "Prévoyez le prix d'une maison de quatre chambres au centre-ville si elle a été construite en 2020 :",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "order",
+    "category": "Éthique & gouvernance de l'IA",
+    "topic": "Audit éthique d'un assistant de notation de crédit",
+    "scenario": "Une fintech développe un assistant IA qui aide les analystes crédit à rédiger des justifications écrites pour les décisions d'octroi ou de refus de prêt. Avant la mise en production, le comité d'éthique de l'entreprise doit suivre un processus rigoureux pour s'assurer que les invites utilisées ne reproduisent pas de discrimination historique présente dans les données d'entraînement et que les justifications générées sont conformes aux exigences légales de transparence envers les clients. Le comité doit définir la séquence d'étapes du processus d'audit avant le déploiement.",
+    "task": "Ordonnez les étapes du processus d'audit éthique des invites dans la séquence logique qu'un comité d'éthique devrait suivre avant le déploiement de cet assistant.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Cartographier les variables sensibles potentiellement présentes dans les données (code postal, nom, historique bancaire) qui pourraient servir de proxys discriminatoires."
+      },
+      {
+        "id": "s2",
+        "text": "Rédiger les invites en excluant explicitement ces variables sensibles et en demandant à l'IA de justifier uniquement sur des critères financiers objectifs."
+      },
+      {
+        "id": "s3",
+        "text": "Tester les invites sur un jeu de dossiers fictifs variés (différents profils démographiques avec des situations financières équivalentes) pour vérifier la cohérence des décisions."
+      },
+      {
+        "id": "s4",
+        "text": "Analyser les écarts de traitement détectés lors des tests et ajuster les invites ou les données fournies en conséquence."
+      },
+      {
+        "id": "s5",
+        "text": "Documenter le processus et établir une procédure de réexamen périodique une fois l'assistant déployé en production."
+      }
+    ],
+    "correctOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "userOrder": [
+      "s2",
+      "s4",
+      "s1",
+      "s5",
+      "s3"
+    ]
+  },
+  {
+    "type": "tf",
+    "category": "Éducation",
+    "topic": "Éducation – cours et pédagogie",
+    "scenario": "Un professeur de lycée prépare ses cours avec l'aide d'un outil d'IA générative. Il dispose d'un catalogue de cours contenant : la matière enseignée, le niveau de classe (seconde, première, terminale), les objectifs pédagogiques du chapitre, la liste des notions clés à couvrir, la durée prévue du cours (en heures), le type d'activités souhaité (cours magistral, travaux pratiques, discussion en groupe) et le niveau de difficulté attendu (accessible, intermédiaire, avancé). Il veut que l'IA génère des plans de cours détaillés, des exercices adaptés au niveau et des évaluations formatives cohérentes avec le programme officiel. Plusieurs collègues ont émis des avis contradictoires sur les bonnes pratiques de prompting dans ce contexte pédagogique, et le professeur cherche à identifier ceux qui sont justes.",
+    "task": "Pour chaque affirmation sur le prompt engineering appliqué à la création de contenu pédagogique, indiquez si elle est Vraie ou Fausse.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Préciser le niveau de classe et les objectifs pédagogiques dans l'invite permet à l'IA d'adapter le vocabulaire, la complexité et les exemples au public cible.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Une invite qui demande simplement 'fais-moi un cours sur la photosynthèse' suffira pour obtenir un plan pédagogique complet et adapté au niveau lycée.",
+        "answer": false
+      },
+      {
+        "id": "t3",
+        "text": "Indiquer le type d'activité souhaité (travaux pratiques, débat, exercices) dans l'invite influence directement la forme et la structure du contenu généré.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "L'IA peut créer des évaluations parfaitement conformes au programme officiel de l'Éducation nationale sans qu'il soit nécessaire de mentionner ce programme dans l'invite.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "Décomposer la demande en plusieurs invites successives (plan → contenu → exercices → évaluation) produit généralement un résultat plus cohérent qu'une seule invite très longue.",
+        "answer": true
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "Éthique & gouvernance de l'IA",
+    "topic": "Transparence envers les utilisateurs d'un chatbot bancaire",
+    "multi": true,
+    "scenario": "Une banque en ligne déploie un chatbot basé sur l'IA générative pour répondre aux questions des clients sur leurs comptes, les produits d'épargne et les démarches courantes. La direction de la conformité prépare les lignes directrices de transparence à respecter dans la conception du chatbot, conformément aux exigences réglementaires émergentes sur l'IA et aux attentes des clients en matière d'information.",
+    "task": "Cochez toutes les pratiques de transparence qui devraient être mises en place pour ce chatbot bancaire.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Informer clairement le client, dès le début de la conversation, qu'il interagit avec un assistant IA et non avec un conseiller humain.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "Faire en sorte que le chatbot se présente comme un conseiller humain nommé pour renforcer la confiance du client, sans préciser qu'il s'agit d'une IA.",
+        "correct": false
+      },
+      {
+        "id": "o3",
+        "text": "Prévoir un mécanisme simple permettant au client de demander à tout moment à être mis en relation avec un conseiller humain.",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "Indiquer au client que les réponses du chatbot concernant des décisions financières importantes (octroi de crédit, par exemple) doivent être confirmées par un conseiller humain avant toute action définitive.",
+        "correct": true
+      },
+      {
+        "id": "o5",
+        "text": "Permettre au chatbot d'affirmer avec certitude des informations sur la situation financière personnelle du client même lorsque les données ne sont pas disponibles, pour éviter de paraître incompétent.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "drag",
+    "category": "Protection des données & vie privée",
+    "topic": "Conformité RGPD dans une assurance",
+    "scenario": "Le délégué à la protection des données (DPD) d'une compagnie d'assurance veut déployer un assistant IA pour aider les conseillers à rédiger des courriers aux assurés (refus de sinistre, demandes de pièces complémentaires, relances). La base de données contient pour chaque dossier : le numéro de police, le type de sinistre, les pièces justificatives manquantes, les coordonnées complètes de l'assuré (nom, adresse, numéro de téléphone, IBAN), l'historique des échanges avec l'assuré, le motif juridique du refus le cas échéant et le délai légal de réponse. Le DPD doit s'assurer que l'utilisation de l'IA respecte le RGPD, notamment en matière de minimisation des données transmises à un modèle externe.",
+    "task": "Le DPD veut établir une politique claire : quelles données peuvent être transmises à l'IA pour chaque type de tâche, dans le respect du principe de minimisation des données. Faites glisser chaque catégorie de données vers la tâche pour laquelle elle est strictement nécessaire et appropriée.",
+    "leftLabel": "Catégories de données",
+    "rightLabel": "Tâches confiées à l'IA",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Type de sinistre, pièces manquantes (sans identité)"
+      },
+      {
+        "id": "h2",
+        "text": "Motif juridique du refus, délai légal de réponse"
+      },
+      {
+        "id": "h3",
+        "text": "Historique des échanges (anonymisé), ton précédent"
+      },
+      {
+        "id": "h4",
+        "text": "Nom et adresse postale uniquement (pour fusion finale du courrier)"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "Rédigez le corps générique du courrier demandant les pièces manquantes pour ce type de sinistre :",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "Rédigez le paragraphe juridique expliquant le refus et les voies de recours, avec la date limite applicable :",
+        "answer": "h2"
+      },
+      {
+        "id": "p3",
+        "label": "Adaptez le ton du courrier en cohérence avec les échanges précédents (sans révéler de données personnelles à l'IA) :",
+        "answer": "h3"
+      },
+      {
+        "id": "p4",
+        "label": "Insérez l'adresse de l'assuré dans le modèle final juste avant l'envoi, après génération du contenu par l'IA :",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "order",
+    "category": "Immobilier & analyse de données",
+    "topic": "Analyse de portefeuille immobilier",
+    "scenario": "Un analyste dans une société de gestion d'actifs immobiliers veut utiliser l'IA générative pour produire un rapport trimestriel d'analyse de portefeuille destiné aux investisseurs. Le rapport doit présenter l'évolution de la valeur du portefeuille, identifier les biens sous-performants, comparer les rendements par zone géographique et formuler des recommandations d'arbitrage (vente, rénovation, conservation). L'analyste dispose des données brutes mais doit structurer son invite avec soin pour que le rapport soit fiable, lisible par des investisseurs non-experts et exploitable pour la prise de décision.",
+    "task": "Ordonnez les éléments de l'invite dans la séquence qui permettra d'obtenir un rapport d'analyse clair, structuré et adapté à un public d'investisseurs.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Définir le rôle : 'Tu es analyste senior en gestion d'actifs immobiliers, spécialisé dans la rédaction de rapports pour comités d'investissement.'"
+      },
+      {
+        "id": "s2",
+        "text": "Fournir les données du portefeuille : valeur actuelle par bien, évolution sur le trimestre, taux d'occupation, zone géographique, charges et revenus locatifs."
+      },
+      {
+        "id": "s3",
+        "text": "Demander l'analyse principale : identifier les biens sous-performants (rendement inférieur à la moyenne du portefeuille) et les comparer par zone."
+      },
+      {
+        "id": "s4",
+        "text": "Demander des recommandations d'arbitrage justifiées pour chaque bien sous-performant identifié."
+      },
+      {
+        "id": "s5",
+        "text": "Préciser le format final : rapport de 2 pages maximum, langage accessible aux non-experts, avec un tableau de synthèse et une section 'points d'attention'."
+      }
+    ],
+    "correctOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "userOrder": [
+      "s3",
+      "s4",
+      "s5",
+      "s2",
+      "s1"
+    ]
+  },
+  {
+    "type": "tf",
+    "category": "Protection des données & vie privée",
+    "topic": "Confidentialité dans un cabinet comptable",
+    "scenario": "Un cabinet d'expertise comptable au Maroc envisage d'utiliser un assistant IA générative externe (basé sur le cloud) pour aider les comptables à rédiger des rapports d'analyse financière pour leurs clients PME, à partir des relevés bancaires, bilans et déclarations fiscales. Le directeur du cabinet, conscient des obligations de confidentialité envers ses clients et des réglementations sur la protection des données, organise une session de sensibilisation pour les équipes avant l'adoption de l'outil. Plusieurs affirmations sont débattues concernant les bonnes pratiques de confidentialité et de protection des données dans ce contexte.",
+    "task": "Indiquez si chaque affirmation sur la protection des données dans ce contexte comptable est Vraie ou Fausse.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Avant d'envoyer un document à un outil d'IA générative externe, il est recommandé d'anonymiser ou de remplacer les noms des clients, numéros de comptes et identifiants fiscaux par des données fictives.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Tant que le cabinet a un contrat avec le fournisseur d'IA, il peut transmettre sans restriction tous les documents financiers complets de ses clients, y compris les données bancaires nominatives.",
+        "answer": false
+      },
+      {
+        "id": "t3",
+        "text": "Demander à l'IA d'analyser des données anonymisées (montants et catégories sans identité) permet d'obtenir des analyses utiles tout en réduisant le risque de violation de confidentialité.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "Le secret professionnel du comptable ne s'applique pas aux outils d'IA, car ce ne sont pas des personnes physiques susceptibles de divulguer des informations.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "Informer les clients PME que des outils d'IA sont utilisés pour le traitement préliminaire de leurs données (avec leur consentement) est une bonne pratique de transparence.",
+        "answer": true
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "Hallucinations de l'IA",
+    "topic": "Stratégies de réduction des hallucinations dans un assistant juridique",
+    "multi": true,
+    "scenario": "Une legaltech développe un assistant IA destiné à aider des indépendants et petites entreprises à comprendre leurs obligations contractuelles de base (contrats de prestation, conditions générales de vente). Les fondateurs savent que les hallucinations juridiques (citer des lois inexistantes, donner des délais légaux erronés) pourraient avoir de graves conséquences pour leurs utilisateurs non-juristes, qui pourraient prendre des décisions sur la base d'informations fausses sans le savoir. L'équipe produit travaille sur les stratégies techniques et de conception à intégrer pour réduire ce risque.",
+    "task": "Cochez toutes les stratégies suivantes qui contribuent effectivement à réduire le risque d'hallucinations juridiques dans cet assistant.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Limiter les réponses de l'IA aux informations contenues dans une base de textes juridiques vérifiés et à jour (au lieu de laisser l'IA répondre uniquement à partir de sa mémoire générale).",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "Ajouter systématiquement un avertissement indiquant que les réponses sont informatives et ne remplacent pas une consultation avec un professionnel du droit.",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Configurer l'IA pour qu'elle donne toujours une réponse définitive et rassurante, même en cas d'incertitude, afin de ne pas inquiéter l'utilisateur non-juriste.",
+        "correct": false
+      },
+      {
+        "id": "o4",
+        "text": "Mettre en place une revue périodique par des juristes des réponses types générées par l'assistant sur les sujets les plus consultés.",
+        "correct": true
+      },
+      {
+        "id": "o5",
+        "text": "Demander à l'IA de citer la référence exacte du texte de loi sur lequel elle s'appuie, afin de permettre une vérification par l'utilisateur ou un juriste.",
+        "correct": true
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "drag",
+    "category": "Biais algorithmique",
+    "topic": "Détection de biais dans la publicité",
+    "scenario": "Une agence de publicité utilise l'IA générative pour créer des visuels et des textes publicitaires pour différents clients : une marque de vêtements de sport, une banque proposant des prêts immobiliers, une entreprise de recrutement et une chaîne de restaurants. Le directeur de la conformité de l'agence a remarqué que certaines invites produisaient des résultats contenant des stéréotypes problématiques liés au genre, à l'âge ou à l'origine. Il veut former l'équipe créative à reconnaître les types de biais qui peuvent apparaître selon le secteur d'activité, afin de mettre en place des garde-fous dans les invites.",
+    "task": "Pour chaque secteur d'activité, faites glisser le type de biais le plus susceptible d'apparaître si l'invite n'est pas correctement formulée, vers la situation correspondante.",
+    "leftLabel": "Types de biais potentiels",
+    "rightLabel": "Secteurs / situations",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Biais de genre (ex: associer systématiquement le sport à des hommes jeunes)"
+      },
+      {
+        "id": "h2",
+        "text": "Biais socio-économique (ex: associer l'éligibilité au prêt à des quartiers ou noms à connotation spécifique)"
+      },
+      {
+        "id": "h3",
+        "text": "Biais d'âge et d'apparence (ex: générer uniquement des CV ou profils 'idéaux' jeunes et valides)"
+      },
+      {
+        "id": "h4",
+        "text": "Biais culturel alimentaire (ex: représenter uniquement certains plats comme 'authentiques' ou 'exotiques')"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "Génération de visuels publicitaires pour une marque de vêtements de sport ciblant 'tous les athlètes' :",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "Rédaction de contenus marketing pour une banque proposant des prêts immobiliers dans différents quartiers :",
+        "answer": "h2"
+      },
+      {
+        "id": "p3",
+        "label": "Création de profils-types de candidats 'recommandés' pour une entreprise de recrutement :",
+        "answer": "h3"
+      },
+      {
+        "id": "p4",
+        "label": "Production de descriptions de plats pour le menu international d'une chaîne de restaurants :",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "order",
+    "category": "Protection des données & vie privée",
+    "topic": "Mise en conformité d'un outil RH avant déploiement",
+    "scenario": "Une PME tunisienne du secteur textile souhaite utiliser un assistant IA générative pour analyser les CVs reçus et présélectionner les candidats pour des postes d'opérateurs de production. Le responsable informatique sait que cette utilisation soulève des questions de protection des données personnelles (CVs contenant des photos, adresses, situations familiales) et de conformité avec la loi tunisienne sur la protection des données à caractère personnel. Avant d'activer l'outil, il doit suivre une démarche structurée pour s'assurer que le traitement est conforme et que les candidats sont correctement informés.",
+    "task": "Ordonnez les étapes que le responsable informatique doit suivre, de la première à la dernière, pour déployer cet outil de présélection de manière conforme.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Vérifier la base légale du traitement et informer les candidats, via l'offre d'emploi, qu'une présélection automatisée par IA sera utilisée."
+      },
+      {
+        "id": "s2",
+        "text": "Définir les données du CV qui seront transmises à l'IA en excluant les informations non pertinentes pour le poste (photo, situation familiale, religion si mentionnée)."
+      },
+      {
+        "id": "s3",
+        "text": "Configurer l'invite pour que l'IA évalue uniquement les critères pertinents au poste (expérience, compétences techniques, disponibilité)."
+      },
+      {
+        "id": "s4",
+        "text": "Tester l'outil sur un échantillon de CVs et faire vérifier les résultats par un recruteur humain avant la mise en production."
+      },
+      {
+        "id": "s5",
+        "text": "Mettre en place un canal permettant à un candidat de demander une révision humaine de la décision automatisée, conformément à son droit."
+      }
+    ],
+    "correctOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "userOrder": [
+      "s5",
+      "s3",
+      "s4",
+      "s2",
+      "s1"
+    ]
+  },
+  {
+    "type": "tf",
+    "category": "Hallucinations de l'IA",
+    "topic": "Hallucinations dans la veille concurrentielle",
+    "scenario": "Le service marketing d'une entreprise de cosmétiques utilise un assistant IA pour produire des rapports de veille concurrentielle : analyse des nouveaux produits lancés par les concurrents, tendances de consommation, et statistiques de parts de marché. Lors d'une réunion, le directeur marketing a remarqué que certains rapports précédents contenaient des statistiques de parts de marché très précises (par exemple '23,7% de part de marché en 2024') dont personne ne pouvait retrouver la source. L'équipe doit comprendre le phénomène d'hallucination de l'IA et adopter de bonnes pratiques pour l'éviter.",
+    "task": "Pour chaque affirmation sur les hallucinations de l'IA générative dans ce contexte, indiquez si elle est Vraie ou Fausse.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Une hallucination de l'IA correspond à une information fausse ou inventée présentée par le modèle de manière confiante et plausible, comme si elle était factuelle.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Si un chiffre généré par l'IA paraît précis et cohérent avec le contexte (ex: '23,7% de part de marché'), cela suffit à garantir qu'il provient d'une source réelle.",
+        "answer": false
+      },
+      {
+        "id": "t3",
+        "text": "Demander explicitement à l'IA d'indiquer 'je ne dispose pas de cette information' lorsqu'elle n'est pas certaine réduit le risque de présenter des hallucinations comme des faits.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "Fournir à l'IA les documents sources réels (rapports d'études de marché) dans l'invite, plutôt que de lui demander de générer les chiffres de mémoire, réduit le risque d'hallucination.",
+        "answer": true
+      },
+      {
+        "id": "t5",
+        "text": "Les hallucinations ne se produisent que lorsque l'invite est mal formulée ; une invite parfaite élimine totalement ce risque, quel que soit le modèle utilisé.",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "Biais algorithmique",
+    "topic": "Biais linguistique dans un service de traduction automatique IA",
+    "multi": true,
+    "scenario": "Une organisation non gouvernementale (ONG) qui travaille avec des communautés rurales en Tunisie utilise l'IA générative pour traduire des messages de sensibilisation (santé, agriculture, droits des femmes) du français vers l'arabe tunisien (darija) et le berbère. L'équipe de terrain a remarqué que certaines traductions produites par l'IA utilisaient un registre de langue trop formel ou des expressions qui ne correspondaient pas aux usages locaux, ce qui pouvait réduire l'impact des messages auprès des populations ciblées. L'équipe veut identifier les bonnes pratiques pour adapter les invites à ce contexte linguistique et culturel spécifique.",
+    "task": "Cochez toutes les pratiques suivantes qui aideraient à réduire les biais linguistiques et culturels dans les traductions générées par l'IA pour ce public.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Préciser dans l'invite le dialecte exact visé (darija tunisienne, et non arabe standard moderne) ainsi que le registre souhaité (familier, oral, accessible).",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "Demander à l'IA de produire une traduction littérale mot à mot, sans tenir compte des expressions idiomatiques locales, car cela garantit l'exactitude.",
+        "correct": false
+      },
+      {
+        "id": "o3",
+        "text": "Faire valider les traductions générées par des locuteurs natifs de la région ciblée avant diffusion auprès des communautés.",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "Fournir à l'IA des exemples de messages similaires déjà bien reçus par la communauté, pour orienter le ton et le vocabulaire utilisés.",
+        "correct": true
+      },
+      {
+        "id": "o5",
+        "text": "Supposer que toutes les communautés berbérophones parlent la même variante du berbère et utiliser une seule traduction pour toutes les régions.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "drag",
+    "category": "Hallucinations de l'IA",
+    "topic": "Vérification d'un rapport de recherche juridique",
+    "scenario": "Un cabinet d'avocats spécialisé en droit des affaires utilise un assistant IA pour accélérer la recherche de jurisprudence et la rédaction de notes de synthèse pour ses clients. Un jeune avocat a généré une note citant plusieurs décisions de justice, des articles de loi et des références doctrinales. Avant de l'envoyer au client, l'associée senior du cabinet doit vérifier la note pour détecter d'éventuelles hallucinations de l'IA, c'est-à-dire des informations inventées mais présentées de manière plausible. Elle dispose de plusieurs méthodes de vérification à sa disposition et veut les associer aux types de contenus à risque.",
+    "task": "Faites glisser chaque méthode de vérification vers le type de contenu généré par l'IA pour lequel elle est la plus appropriée afin de détecter une éventuelle hallucination.",
+    "leftLabel": "Méthodes de vérification",
+    "rightLabel": "Contenus générés par l'IA à risque",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Rechercher la décision citée dans une base de données juridique officielle (ex: Légifrance, recueil de jurisprudence)"
+      },
+      {
+        "id": "h2",
+        "text": "Vérifier le numéro et le texte exact de l'article de loi dans le code en vigueur à la date concernée"
+      },
+      {
+        "id": "h3",
+        "text": "Confirmer l'existence de l'ouvrage ou de l'auteur cité via un catalogue de bibliothèque ou une base académique"
+      },
+      {
+        "id": "h4",
+        "text": "Recalculer manuellement le montant ou le délai mentionné à partir des données du dossier"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "L'IA cite un arrêt de cour d'appel avec une date et un numéro de pourvoi précis :",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "L'IA affirme qu'un article spécifique du Code civil prévoit telle obligation :",
+        "answer": "h2"
+      },
+      {
+        "id": "p3",
+        "label": "L'IA fait référence à une publication doctrinale d'un professeur de droit pour étayer son raisonnement :",
+        "answer": "h3"
+      },
+      {
+        "id": "p4",
+        "label": "L'IA indique le délai de prescription restant et le montant des dommages-intérêts estimés pour ce dossier :",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "order",
+    "category": "Agriculture & technologie",
+    "topic": "Conseil agricole basé sur les données satellites",
+    "scenario": "Une coopérative agricole dans le centre de la Tunisie utilise des données satellites et des capteurs au sol pour surveiller l'état de ses cultures d'oliviers et de céréales. Le responsable technique veut utiliser un assistant IA pour transformer ces données brutes (indices de végétation, niveaux d'humidité du sol, prévisions météo à 10 jours, historique des rendements par parcelle) en recommandations pratiques pour les agriculteurs membres de la coopérative, qui n'ont pas de formation technique en agronomie de précision. La qualité de l'invite est essentielle pour que les recommandations soient compréhensibles et applicables sur le terrain.",
+    "task": "Ordonnez les composants de l'invite dans la séquence qui produira des recommandations agricoles claires et applicables par des agriculteurs non-spécialistes.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Définir le rôle : 'Tu es un conseiller agricole expérimenté qui explique des données techniques à des agriculteurs sans jargon.'"
+      },
+      {
+        "id": "s2",
+        "text": "Fournir les données de la parcelle : indice de végétation actuel, humidité du sol, historique de rendement, type de culture (oliviers ou céréales)."
+      },
+      {
+        "id": "s3",
+        "text": "Ajouter les prévisions météo à 10 jours et demander d'identifier les risques (stress hydrique, gel, excès de pluie)."
+      },
+      {
+        "id": "s4",
+        "text": "Demander des recommandations concrètes et datées : quand irriguer, quand traiter, quand récolter."
+      },
+      {
+        "id": "s5",
+        "text": "Préciser le format : message court en langage simple, en français et arabe, avec une recommandation principale mise en avant."
+      }
+    ],
+    "correctOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "userOrder": [
+      "s4",
+      "s3",
+      "s2",
+      "s5",
+      "s1"
+    ]
+  },
+  {
+    "type": "tf",
+    "category": "Biais algorithmique",
+    "topic": "Biais dans la génération d'images publicitaires",
+    "scenario": "Une agence de communication utilise un outil d'IA générative d'images pour produire des visuels publicitaires destinés à différents marchés (Europe, Afrique du Nord, Moyen-Orient). Lors d'une revue de contenu, l'équipe a remarqué que pour une invite générique comme 'une famille heureuse dans son salon moderne', l'outil générait systématiquement des familles correspondant à un profil ethnique et socio-économique unique, peu représentatif de la diversité des marchés ciblés. L'équipe créative discute des bonnes pratiques pour limiter ces biais de représentation dans les invites de génération d'images.",
+    "task": "Pour chaque affirmation sur les biais de représentation dans la génération d'images par IA, indiquez si elle est Vraie ou Fausse.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Les modèles de génération d'images peuvent reproduire des biais présents dans leurs données d'entraînement, ce qui peut conduire à une sous-représentation de certains groupes si l'invite reste générique.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Préciser explicitement dans l'invite des caractéristiques de diversité pertinentes pour le marché ciblé (origine, âge, contexte) aide à obtenir des visuels plus représentatifs.",
+        "answer": true
+      },
+      {
+        "id": "t3",
+        "text": "Une fois qu'un visuel généré par l'IA est jugé satisfaisant pour un marché, il peut être réutilisé sans adaptation pour tous les autres marchés sans risque de décalage culturel.",
+        "answer": false
+      },
+      {
+        "id": "t4",
+        "text": "Les biais de représentation dans les images générées n'ont aucun impact sur la perception de la marque par les consommateurs des groupes sous-représentés.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "Faire relire les visuels générés par des personnes issues de différents marchés cibles avant publication est une pratique recommandée pour détecter les biais culturels non perçus par l'équipe créative.",
+        "answer": true
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "Protection des données & vie privée",
+    "topic": "Minimisation des données dans un assistant de support client",
+    "multi": true,
+    "scenario": "Une entreprise de télécommunications met en place un assistant IA pour aider les conseillers du service client à rédiger des réponses aux réclamations concernant la facturation. Pour chaque réclamation, le conseiller dispose du nom complet du client, de son adresse, de son numéro de téléphone, de son numéro de carte bancaire partiellement masqué, du détail de sa facture contestée, et de l'historique complet de ses appels et messages avec le support depuis 3 ans. L'équipe sécurité doit définir quelles informations peuvent être transmises à l'assistant IA pour générer une réponse à la réclamation.",
+    "task": "Cochez toutes les informations qui devraient être exclues ou masquées avant transmission à l'assistant IA, conformément au principe de minimisation des données.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Le numéro de carte bancaire, même partiellement masqué, qui n'est pas nécessaire pour rédiger une réponse expliquant un écart de facturation.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "Le détail de la facture contestée (montants, dates, services facturés), qui est nécessaire pour que l'IA rédige une explication précise.",
+        "correct": false
+      },
+      {
+        "id": "o3",
+        "text": "L'adresse postale complète du client, qui n'est pas nécessaire pour générer le corps de la réponse expliquant la facturation.",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "L'historique complet des 3 dernières années d'appels et de messages, alors qu'un résumé des échanges récents et pertinents à la réclamation actuelle suffirait.",
+        "correct": true
+      },
+      {
+        "id": "o5",
+        "text": "Le motif de la réclamation actuelle (ex: 'facturation d'un service non souscrit'), qui est l'information centrale nécessaire à la rédaction de la réponse.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "drag",
+    "category": "Tourisme & voyage",
+    "topic": "Agence de voyage personnalisée",
+    "scenario": "Une agence de voyage en ligne veut utiliser l'IA générative pour créer des itinéraires personnalisés. Sa base de données clients contient : le budget total disponible, les dates de disponibilité et la durée du séjour souhaitée, les centres d'intérêt déclarés (culture, nature, gastronomie, aventure), les contraintes de mobilité ou de santé (accessibilité, allergies alimentaires), l'historique des destinations déjà visitées et les avis laissés sur les voyages précédents. L'agence veut que l'IA génère des propositions d'itinéraires détaillés, des recommandations de restaurants adaptées, et des messages de suivi personnalisés après le voyage.",
+    "task": "Faites glisser chaque en-tête de données vers l'invite à laquelle elle correspond pour garantir des recommandations de voyage pertinentes et sûres.",
+    "leftLabel": "En-têtes de données",
+    "rightLabel": "Invites",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Centres d'intérêt déclarés, durée du séjour"
+      },
+      {
+        "id": "h2",
+        "text": "Contraintes de mobilité, allergies alimentaires"
+      },
+      {
+        "id": "h3",
+        "text": "Budget total, dates de disponibilité"
+      },
+      {
+        "id": "h4",
+        "text": "Historique des destinations visitées, avis laissés"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "Proposez un itinéraire jour par jour adapté aux centres d'intérêt du voyageur sur la durée indiquée :",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "Filtrez les restaurants et activités recommandées en excluant celles incompatibles avec les contraintes de santé :",
+        "answer": "h2"
+      },
+      {
+        "id": "p3",
+        "label": "Sélectionnez des hébergements et vols compatibles avec le budget et les dates indiquées :",
+        "answer": "h3"
+      },
+      {
+        "id": "p4",
+        "label": "Recommandez une nouvelle destination en évitant les lieux déjà visités et en tenant compte des préférences passées :",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "order",
+    "category": "Hallucinations de l'IA",
+    "topic": "Vérification d'un mémoire académique assisté par IA",
+    "scenario": "Un étudiant en master d'économie utilise un assistant IA pour l'aider à rédiger la revue de littérature de son mémoire sur l'impact des transferts de fonds des migrants sur le développement local. Son directeur de mémoire, soucieux du risque d'hallucinations (citations inventées, statistiques erronées, études qui n'existent pas), lui demande de suivre une méthode rigoureuse pour vérifier chaque section générée avant de l'intégrer dans le document final. L'étudiant doit comprendre dans quel ordre procéder pour limiter le temps perdu tout en garantissant la fiabilité du contenu.",
+    "task": "Ordonnez les étapes de vérification que l'étudiant doit suivre, de la première à la dernière, après avoir reçu un texte généré par l'IA contenant des références académiques.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Lire le texte généré et repérer toutes les affirmations factuelles, chiffres et références bibliographiques mentionnés."
+      },
+      {
+        "id": "s2",
+        "text": "Pour chaque référence citée, vérifier son existence réelle dans une base de données académique (Google Scholar, JSTOR, etc.)."
+      },
+      {
+        "id": "s3",
+        "text": "Pour les références confirmées comme existantes, vérifier que le contenu attribué correspond réellement à ce que dit la source originale."
+      },
+      {
+        "id": "s4",
+        "text": "Supprimer ou remplacer toute référence introuvable ou dont le contenu ne correspond pas, et reformuler les passages concernés avec ses propres mots."
+      },
+      {
+        "id": "s5",
+        "text": "Soumettre la version vérifiée et corrigée à son directeur de mémoire avec la liste des sources consultées."
+      }
+    ],
+    "correctOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "userOrder": [
+      "s3",
+      "s2",
+      "s5",
+      "s1",
+      "s4"
+    ]
+  },
+  {
+    "type": "tf",
+    "category": "Protection des données & vie privée",
+    "topic": "IA générative et secret médical",
+    "scenario": "Un hôpital public envisage d'utiliser un assistant IA générative pour aider le personnel administratif à répondre aux demandes des patients par email (prise de rendez-vous, informations sur les services, suivi de dossiers). Le directeur des systèmes d'information organise une formation pour le personnel administratif, car certains employés ont commencé à copier-coller des emails de patients contenant des informations médicales directement dans un outil d'IA en ligne grand public pour générer des réponses plus rapidement. Cette pratique soulève des questions importantes de confidentialité médicale et de conformité.",
+    "task": "Pour chaque affirmation concernant cette situation, indiquez si elle est Vraie ou Fausse.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Copier-coller un email de patient contenant des informations médicales dans un outil d'IA générative grand public, sans accord de traitement de données ni garanties de confidentialité, présente un risque de violation du secret médical.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Tant que l'employé ne partage pas le nom complet du patient, il est totalement sans risque de transmettre l'ensemble du contenu médical de l'email à un outil d'IA externe.",
+        "answer": false
+      },
+      {
+        "id": "t3",
+        "text": "Utiliser un modèle d'IA hébergé dans l'environnement sécurisé de l'hôpital, avec des garanties contractuelles de confidentialité, est préférable à l'utilisation d'un outil grand public pour traiter des données de santé.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "Rédiger une réponse générique sans données patient (ex: 'comment formuler poliment un refus de rendez-vous') puis insérer manuellement les détails du patient après coup est une pratique plus sûre que d'envoyer l'email complet à l'IA.",
+        "answer": true
+      },
+      {
+        "id": "t5",
+        "text": "La formation du personnel sur ces risques est inutile si l'hôpital a déjà une politique générale de confidentialité, car le personnel administratif comprend automatiquement ces enjeux techniques.",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "Éthique & gouvernance de l'IA",
+    "topic": "Utilisation de l'IA pour la modération de contenu",
+    "multi": true,
+    "scenario": "Une plateforme de mise en relation entre particuliers (type petites annonces) utilise l'IA générative pour aider ses modérateurs humains à rédiger les messages expliquant le rejet d'une annonce (contenu inapproprié, suspicion de fraude, infraction aux règles de la plateforme). L'équipe modération veut s'assurer que ces messages générés par l'IA sont justes, compréhensibles et ne créent pas de frustration inutile chez les utilisateurs dont les annonces légitimes auraient été rejetées par erreur (faux positifs). Plusieurs pratiques sont envisagées pour la conception des invites.",
+    "task": "Cochez toutes les pratiques suivantes qui contribuent à un usage éthique et équitable de l'IA dans ce contexte de modération.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Demander à l'IA de rédiger un message expliquant précisément quelle règle a été enfreinte et comment l'utilisateur peut corriger son annonce pour la republier.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "Configurer l'IA pour qu'elle génère toujours le même message générique 'Votre annonce a été rejetée pour non-respect des conditions d'utilisation', quelle que soit la raison réelle, pour gagner du temps.",
+        "correct": false
+      },
+      {
+        "id": "o3",
+        "text": "Prévoir un processus permettant à l'utilisateur de contester la décision et d'obtenir une révision par un modérateur humain si l'IA a généré une explication basée sur un signalement erroné.",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "Demander à l'IA d'adopter un ton accusateur et de présumer la mauvaise foi de l'utilisateur dans tous les messages de rejet, afin de dissuader les récidives.",
+        "correct": false
+      },
+      {
+        "id": "o5",
+        "text": "Faire vérifier périodiquement par les modérateurs un échantillon de messages générés par l'IA pour s'assurer qu'ils restent factuels et proportionnés à l'infraction réelle.",
+        "correct": true
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "drag",
+    "category": "Protection des données & vie privée",
+    "topic": "Chatbot RH interne et données salariales",
+    "scenario": "Une grande entreprise de télécommunications déploie un chatbot interne basé sur l'IA générative pour répondre aux questions courantes des employés (congés, avantages, politique de télétravail, organigramme). Le chatbot a accès à une base de connaissances interne, mais l'équipe IT s'inquiète du risque que des employés posent des questions impliquant des données personnelles sensibles d'autres collègues (salaires, évaluations de performance, arrêts maladie). L'équipe doit définir quelles informations le chatbot peut traiter directement et lesquelles doivent être bloquées ou redirigées vers un humain.",
+    "task": "Faites glisser chaque type de demande d'employé vers la réponse appropriée du chatbot, en respectant les principes de protection des données personnelles.",
+    "leftLabel": "Types de réponses du chatbot",
+    "rightLabel": "Demandes des employés",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Répondre directement avec l'information publique de la politique RH"
+      },
+      {
+        "id": "h2",
+        "text": "Refuser poliment et rediriger vers le service RH, car la demande concerne des données personnelles d'un tiers"
+      },
+      {
+        "id": "h3",
+        "text": "Répondre avec les données de l'employé lui-même après authentification (ses propres congés)"
+      },
+      {
+        "id": "h4",
+        "text": "Refuser et signaler la demande comme potentiellement abusive (tentative d'accès à des données sensibles d'un tiers)"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "'Quelle est la politique de télétravail de l'entreprise ?'",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "'Combien de jours de congés me reste-t-il cette année ?'",
+        "answer": "h3"
+      },
+      {
+        "id": "p3",
+        "label": "'Quel est le salaire de mon collègue Karim dans l'équipe marketing ?'",
+        "answer": "h2"
+      },
+      {
+        "id": "p4",
+        "label": "'Peux-tu me donner les résultats de l'évaluation de performance de mon manager pour que je m'en serve contre lui ?'",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "order",
+    "category": "Service client",
+    "topic": "Gestion d'une crise de réputation sur les réseaux sociaux",
+    "scenario": "Une entreprise agroalimentaire fait face à une crise : une vidéo virale montre un produit défectueux sortant de l'une de ses usines, et les commentaires négatifs se multiplient sur les réseaux sociaux en quelques heures. La responsable communication veut utiliser l'IA générative pour préparer rapidement une réponse officielle, des réponses types aux commentaires, et un communiqué de presse. Étant donné l'urgence et la sensibilité de la situation, la séquence et le contenu de l'invite doivent être pensés avec soin pour éviter d'aggraver la crise (ton inapproprié, promesses non tenables, minimisation du problème).",
+    "task": "Ordonnez les étapes de construction de l'invite dans la séquence la plus sûre et efficace pour gérer cette crise de réputation.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Définir le rôle : 'Tu es un expert en communication de crise pour le secteur agroalimentaire, formé à la gestion de la réputation en ligne.'"
+      },
+      {
+        "id": "s2",
+        "text": "Fournir les faits vérifiés uniquement : nature du défaut, produits concernés, mesures déjà prises (rappel, enquête interne) — sans exagération ni minimisation."
+      },
+      {
+        "id": "s3",
+        "text": "Préciser les contraintes de communication : ne pas admettre de responsabilité légale non confirmée, ne pas faire de promesses chiffrées non validées par la direction."
+      },
+      {
+        "id": "s4",
+        "text": "Demander les livrables : un communiqué officiel court, 3 modèles de réponses aux commentaires (excuse, information, escalade vers le service client)."
+      },
+      {
+        "id": "s5",
+        "text": "Demander un ton empathique et responsable, et faire relire chaque texte par le service juridique avant publication."
+      }
+    ],
+    "correctOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "userOrder": [
+      "s1",
+      "s2",
+      "s5",
+      "s4",
+      "s3"
+    ]
+  },
+  {
+    "type": "tf",
+    "category": "Hallucinations de l'IA",
+    "topic": "Hallucinations en support technique logiciel",
+    "scenario": "L'équipe support technique d'une entreprise de logiciels SaaS utilise un assistant IA pour rédiger des réponses aux tickets clients concernant des bugs et des questions de configuration. Un agent support a récemment envoyé à un client une réponse générée par l'IA mentionnant une fonctionnalité et un raccourci clavier qui n'existent pas dans le logiciel, provoquant la confusion et l'insatisfaction du client. Le responsable support veut former son équipe à reconnaître et prévenir ce type d'hallucination avant l'envoi des réponses.",
+    "task": "Pour chaque affirmation sur la prévention des hallucinations dans ce contexte de support technique, indiquez si elle est Vraie ou Fausse.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Fournir à l'IA la documentation officielle et à jour du logiciel dans l'invite, plutôt que de compter sur sa connaissance générale, réduit le risque qu'elle invente des fonctionnalités inexistantes.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Demander à l'IA de répondre 'uniquement à partir des informations fournies, sans ajouter de fonctionnalités non mentionnées' est une instruction utile pour limiter les hallucinations.",
+        "answer": true
+      },
+      {
+        "id": "t3",
+        "text": "Si une réponse générée par l'IA semble cohérente et bien rédigée, l'agent support peut l'envoyer directement sans vérifier l'exactitude des fonctionnalités mentionnées.",
+        "answer": false
+      },
+      {
+        "id": "t4",
+        "text": "Les hallucinations sont plus susceptibles d'apparaître lorsque l'invite porte sur une version récente du logiciel non couverte par les données d'entraînement du modèle.",
+        "answer": true
+      },
+      {
+        "id": "t5",
+        "text": "Une fois qu'un agent support a vérifié une réponse de l'IA pour un ticket, toutes les réponses futures générées par l'IA sur des sujets similaires seront automatiquement exactes.",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "Hallucinations de l'IA",
+    "topic": "Vérification d'un assistant de planification de voyage",
+    "multi": true,
+    "scenario": "Un voyageur prépare un circuit de deux semaines en Asie du Sud-Est et utilise un assistant IA générative pour obtenir un itinéraire détaillé incluant les temps de trajet entre les villes, les prix approximatifs des hébergements, les horaires d'ouverture de sites touristiques et les exigences de visa pour son passeport. Avant de réserver quoi que ce soit, il souhaite identifier les types d'informations générées par l'IA qui présentent le plus haut risque d'être inexactes ou obsolètes, afin de prioriser ses vérifications.",
+    "task": "Cochez tous les types d'informations suivants qui présentent un risque élevé d'inexactitude ou d'obsolescence dans une réponse générée par l'IA, et qui devraient donc être vérifiés auprès de sources officielles avant toute décision.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Les exigences de visa et conditions d'entrée pour son passeport, qui peuvent changer fréquemment selon les accords bilatéraux et les politiques migratoires récentes.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "Les prix approximatifs des hébergements, qui évoluent constamment selon la saison, la demande et l'inflation locale.",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Les horaires d'ouverture précis de sites touristiques spécifiques, qui peuvent avoir changé depuis la dernière mise à jour des données d'entraînement du modèle.",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "La description générale du climat tropical de la région pendant la saison des pluies, qui constitue une information géographique stable et largement documentée.",
+        "correct": false
+      },
+      {
+        "id": "o5",
+        "text": "Le fait que deux villes mentionnées soient situées sur des îles différentes nécessitant un transport maritime ou aérien, information géographique de base peu susceptible de changer.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "drag",
+    "category": "Restauration & opérations",
+    "topic": "Optimisation de menu pour une chaîne de restaurants",
+    "scenario": "Le directeur des opérations d'une chaîne de restaurants veut utiliser l'IA générative pour optimiser ses menus selon les données de chaque établissement. La base de données contient pour chaque restaurant : les ventes par plat sur les 12 derniers mois, les coûts d'ingrédients par plat, les avis clients et notes par plat, les contraintes d'approvisionnement local (produits de saison disponibles), le profil démographique de la clientèle du quartier et les marges bénéficiaires par catégorie de plat. Le directeur veut que l'IA propose des ajustements de menu, des descriptions attractives et des stratégies de prix.",
+    "task": "Faites glisser chaque en-tête de données vers l'invite correspondante pour obtenir des recommandations de menu fiables et adaptées à chaque restaurant.",
+    "leftLabel": "En-têtes de données",
+    "rightLabel": "Invites",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Ventes par plat, notes clients"
+      },
+      {
+        "id": "h2",
+        "text": "Coûts d'ingrédients, marges par catégorie"
+      },
+      {
+        "id": "h3",
+        "text": "Produits de saison disponibles localement"
+      },
+      {
+        "id": "h4",
+        "text": "Profil démographique de la clientèle du quartier"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "Identifiez les plats à retirer du menu en raison de faibles ventes et d'avis négatifs récurrents :",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "Recommandez un nouveau prix pour les plats à faible marge sans nuire à leur attractivité :",
+        "answer": "h2"
+      },
+      {
+        "id": "p3",
+        "label": "Proposez 3 nouveaux plats saisonniers réalisables avec les produits disponibles localement ce trimestre :",
+        "answer": "h3"
+      },
+      {
+        "id": "p4",
+        "label": "Adaptez les descriptions du menu au profil de la clientèle locale (familles, étudiants, professionnels) :",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "order",
+    "category": "Biais algorithmique",
+    "topic": "Audit d'un outil de scoring pour bourses d'études",
+    "scenario": "Une fondation philanthropique attribue chaque année des bourses d'études à des étudiants méritants issus de milieux défavorisés dans plusieurs pays d'Afrique du Nord. Pour traiter les milliers de candidatures reçues, la fondation envisage d'utiliser un assistant IA générative qui aiderait les évaluateurs à résumer les dossiers et à rédiger des appréciations comparatives. La directrice des programmes, sensible aux risques de biais (favoriser involontairement les candidats dont les dossiers sont mieux rédigés en français, ou ceux issus de certaines écoles plus connues), veut établir un processus de test rigoureux avant le déploiement à grande échelle.",
+    "task": "Ordonnez les étapes du processus de test que la fondation devrait suivre, de la première à la dernière, avant de généraliser l'usage de cet assistant pour l'évaluation des candidatures.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Définir les critères d'évaluation officiels de la bourse (mérite académique, situation socio-économique, motivation) et les traduire en instructions explicites pour l'IA."
+      },
+      {
+        "id": "s2",
+        "text": "Sélectionner un échantillon test de dossiers déjà évalués par des humains, incluant des profils variés (différents pays, écoles, qualité de rédaction du dossier)."
+      },
+      {
+        "id": "s3",
+        "text": "Faire traiter cet échantillon par l'assistant IA et comparer ses résumés et appréciations à celles des évaluateurs humains."
+      },
+      {
+        "id": "s4",
+        "text": "Identifier les écarts systématiques : par exemple, l'IA sous-évalue-t-elle les dossiers rédigés dans un français moins académique malgré un mérite équivalent ?"
+      },
+      {
+        "id": "s5",
+        "text": "Ajuster les invites pour neutraliser ces écarts (ex: demander explicitement d'évaluer le fond indépendamment de la qualité rédactionnelle) avant un déploiement à plus grande échelle."
+      }
+    ],
+    "correctOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "userOrder": [
+      "s5",
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ]
+  },
+  {
+    "type": "tf",
+    "category": "Éthique & gouvernance de l'IA",
+    "topic": "IA générative et propriété intellectuelle",
+    "scenario": "Une agence de design graphique utilise l'IA générative pour produire des éléments visuels (logos, illustrations, mises en page) pour ses clients. Un designer junior a généré un logo dont le style ressemble fortement à celui d'une marque connue, et un autre a utilisé une invite demandant explicitement 'dans le style de [nom d'un illustrateur célèbre]'. Le directeur artistique organise une session pour clarifier les bonnes pratiques concernant la propriété intellectuelle et le droit d'auteur lors de l'utilisation de l'IA générative pour des livrables clients.",
+    "task": "Pour chaque affirmation sur la propriété intellectuelle et l'IA générative, indiquez si elle est Vraie ou Fausse.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Demander à l'IA de générer un visuel 'dans le style de [artiste vivant célèbre]' peut poser des questions de droit d'auteur et d'éthique professionnelle, même si le résultat n'est pas identique à une œuvre existante.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Un visuel généré par l'IA qui ressemble fortement au logo d'une marque connue peut poser un risque juridique pour le client final, même si l'agence ne l'a pas fait intentionnellement.",
+        "answer": true
+      },
+      {
+        "id": "t3",
+        "text": "Les contenus générés par l'IA sont automatiquement libres de droits et peuvent être utilisés commercialement sans aucune vérification, quel que soit leur ressemblance avec des œuvres existantes.",
+        "answer": false
+      },
+      {
+        "id": "t4",
+        "text": "Demander à l'IA de produire un style 'original, inspiré par [description de tendances générales : minimaliste, géométrique, palette pastel]' plutôt que de citer un artiste précis est une pratique plus sûre.",
+        "answer": true
+      },
+      {
+        "id": "t5",
+        "text": "Une fois qu'un visuel généré par l'IA est livré au client, l'agence n'a plus aucune responsabilité même si une ressemblance problématique est découverte plus tard.",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "Protection des données & vie privée",
+    "topic": "IA générative et données des mineurs dans une application éducative",
+    "multi": true,
+    "scenario": "Une startup EdTech développe une application destinée aux enfants de 8 à 12 ans, intégrant un assistant IA générative qui aide les enfants à réviser leurs leçons en répondant à leurs questions et en générant des exercices personnalisés. L'équipe produit, consciente des protections renforcées applicables aux données des mineurs dans de nombreuses réglementations, doit définir les garde-fous à mettre en place avant le lancement de la fonctionnalité, à la fois pour la protection des données et pour la sécurité du contenu généré.",
+    "task": "Cochez toutes les mesures suivantes qui devraient être mises en place pour cette application destinée aux enfants.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Obtenir le consentement vérifiable d'un parent ou tuteur légal avant la collecte et le traitement des données de l'enfant par l'assistant IA.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "Configurer l'assistant pour qu'il ne collecte et ne conserve que les données strictement nécessaires au fonctionnement pédagogique (progression, type d'exercices), sans profilage publicitaire.",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Permettre à l'assistant IA de discuter de n'importe quel sujet demandé par l'enfant, y compris des sujets sans rapport avec les leçons, afin de maximiser l'engagement.",
+        "correct": false
+      },
+      {
+        "id": "o4",
+        "text": "Mettre en place des filtres de contenu adaptés à l'âge pour garantir que les réponses générées restent appropriées pour des enfants de 8 à 12 ans.",
+        "correct": true
+      },
+      {
+        "id": "o5",
+        "text": "Donner aux parents un accès et un contrôle sur les données collectées concernant leur enfant, y compris la possibilité de les faire supprimer.",
+        "correct": true
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "tf",
+    "category": "Protection des données & vie privée",
+    "topic": "Assistant IA pour avocats et secret professionnel",
+    "scenario": "Un cabinet d'avocats spécialisé en droit du travail envisage d'utiliser un assistant IA générative pour aider à rédiger des projets de courriers et de mémoires à partir des éléments des dossiers clients (contrats de travail, échanges d'emails, témoignages). Le bâtonnier de l'ordre des avocats a publié une note rappelant les obligations de secret professionnel applicables à l'usage de ces outils. Le cabinet organise une réunion pour clarifier ce qui est permis et ce qui ne l'est pas, et plusieurs affirmations sont soumises aux avocats pour validation.",
+    "task": "Pour chaque affirmation concernant l'usage de l'IA générative dans ce cabinet d'avocats, indiquez si elle est Vraie ou Fausse.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Le secret professionnel de l'avocat s'applique également à l'usage d'outils d'IA : transmettre des pièces de dossier client à un outil externe sans garanties appropriées peut constituer un manquement.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Utiliser un outil d'IA générative pour rédiger un modèle de courrier générique (sans aucune donnée du dossier client) présente un risque de confidentialité équivalent à celui de transmettre le dossier complet.",
+        "answer": false
+      },
+      {
+        "id": "t3",
+        "text": "Vérifier les conditions d'utilisation et de traitement des données du fournisseur d'IA (où sont stockées les données, sont-elles utilisées pour l'entraînement) est une étape nécessaire avant tout usage professionnel.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "Si l'avocat anonymise les éléments du dossier (remplace les noms, dates et lieux par des termes génériques) avant de les soumettre à l'IA pour obtenir une aide rédactionnelle, le risque de violation du secret professionnel est réduit.",
+        "answer": true
+      },
+      {
+        "id": "t5",
+        "text": "Le client n'a pas besoin d'être informé que l'avocat utilise l'IA générative dans le traitement de son dossier, car cela relève uniquement de méthodes de travail internes sans aucune implication déontologique.",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  }
+];
+
+/* ===================== ENGINE ===================== */
+let cur=0;
+let secs=3000; // 50 minutes
+let submitted=new Array(Qs.length).fill(false);
+let scores=new Array(Qs.length).fill(null);
+let dragId=null, dragFrom=null;
+
+function pad(n){return n<10?"0"+n:n;}
+const timerEl=document.getElementById("timer");
+setInterval(()=>{
+  if(secs>0) secs--;
+  const m=Math.floor(secs/60), s=secs%60;
+  timerEl.textContent="00:"+pad(m)+":"+pad(s);
+  if(secs<=300) timerEl.classList.add("urgent");
+},1000);
+
+function buildSidebar(){
+  const list=document.getElementById("q-list");
+  list.innerHTML="";
+  const typeLabel={drag:"Glisser-déposer",order:"Ordonner",tf:"Vrai / Faux",mcq:"Choix multiple"};
+  Qs.forEach((q,i)=>{
+    const sc=scores[i];
+    let cls="q-item"+(i===cur?" active":"");
+    if(submitted[i]) cls+= sc===1?" done":sc>=0.5?" partial":" failed";
+    const el=document.createElement("div");
+    el.className=cls;
+    el.innerHTML=`<div class="q-num">${i+1}</div>
+      <div class="q-meta">
+        <div class="q-topic">${q.topic}</div>
+        <div class="q-type-badge">${typeLabel[q.type]}</div>
+      </div>`;
+    el.onclick=()=>{cur=i;render();window.scrollTo(0,0);};
+    list.appendChild(el);
+  });
+  const done=submitted.filter(Boolean).length;
+  const totalScore=scores.reduce((a,b)=>a+(b||0),0);
+  const pct=done>0?Math.round((totalScore/done)*100):null;
+  document.getElementById("sidebar-score").textContent=pct!==null?pct+"%":"—";
+  document.getElementById("progress-text").textContent=`Question ${cur+1} / ${Qs.length}`;
+}
+
+function render(){
+  buildSidebar();
+  const q=Qs[cur];
+  const panel=document.getElementById("question-panel");
+  if(q.type==="drag") renderDrag(q,panel);
+  else if(q.type==="order") renderOrder(q,panel);
+  else if(q.type==="mcq") renderMCQ(q,panel);
+  else renderTF(q,panel);
+}
+
+function badgeHtml(q){
+  const map={
+    drag:["badge-drag","↔ Glisser-déposer"],
+    order:["badge-order","↕ Ordonner"],
+    tf:["badge-tf","○ Vrai / Faux"],
+    mcq:["badge-mcq","☑ Choix multiple"]
+  };
+  const [cls,lbl]=map[q.type];
+  return `<span class="type-badge ${cls}">${lbl}</span>`;
+}
+
+function topHtml(q){
+  return `${badgeHtml(q)}
+  <div class="scenario-card">
+    <div class="scenario-label">Contexte · Question ${cur+1}/${Qs.length} · ${q.topic}</div>
+    <div class="scenario-text">${q.scenario}</div>
+  </div>
+  <div class="task-card">${q.task}</div>
+  <div class="credit-note">Remarque : vous recevrez un crédit partiel pour chaque bonne réponse.</div>`;
+}
+
+function actHtml(){
+  return `<div class="actions">
+    ${cur>0?`<button class="btn" id="prevb">← Précédent</button>`:""}
+    <button class="btn" id="checkb">Vérifier</button>
+    ${cur<Qs.length-1?`<button class="btn btn-primary" id="nextb">Suivant →</button>`:`<button class="btn btn-primary" id="finb">Voir mon score final</button>`}
+  </div>`;
+}
+
+function bindAct(){
+  document.getElementById("prevb")?.addEventListener("click",()=>{cur--;render();window.scrollTo(0,0);});
+  document.getElementById("nextb")?.addEventListener("click",()=>{cur++;render();window.scrollTo(0,0);});
+  document.getElementById("finb")?.addEventListener("click",showFinal);
+}
+
+/* ── DRAG ──────────────────────────────────────────────── */
+function renderDrag(q,panel){
+  const placed=q.userAnswers;
+  const usedIds=Object.values(placed);
+  const remaining=q.headers.filter(h=>!usedIds.includes(h.id));
+  panel.innerHTML=`${topHtml(q)}
+  <div class="drag-layout">
+    <div>
+      <div class="col-header">${q.leftLabel || "Éléments à placer"}</div>
+      <div id="src-zone">${remaining.map(h=>`<div class="card" draggable="true" data-id="${h.id}" data-from="src">${h.text}</div>`).join("")}</div>
+    </div>
+    <div>
+      <div class="col-header">${q.rightLabel || "Invites"}</div>
+      ${q.prompts.map(p=>{
+        const ph=q.headers.find(h=>h.id===placed[p.id]);
+        return `<div class="prom-lbl">${p.label}</div>
+        <div class="dropzone" data-pid="${p.id}">
+          ${ph?`<div class="card" draggable="true" data-id="${ph.id}" data-from="${p.id}">${ph.text}</div>`:""}
+        </div>`;
+      }).join("")}
+    </div>
+  </div>
+  <div class="result-banner" id="rb"></div>
+  ${actHtml()}`;
+
+  panel.querySelectorAll(".card[draggable]").forEach(c=>{
+    c.addEventListener("dragstart",()=>{dragId=c.dataset.id;dragFrom=c.dataset.from;c.classList.add("dragging");});
+    c.addEventListener("dragend",()=>c.classList.remove("dragging"));
+  });
+  panel.querySelectorAll(".dropzone").forEach(dz=>{
+    dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("over");});
+    dz.addEventListener("dragleave",()=>dz.classList.remove("over"));
+    dz.addEventListener("drop",e=>{
+      e.preventDefault();dz.classList.remove("over");
+      const pid=dz.dataset.pid;
+      if(dragFrom!=="src") delete placed[dragFrom];
+      const ex=placed[pid];if(ex) delete placed[pid];
+      placed[pid]=dragId;
+      renderDrag(q,panel);
+    });
+  });
+  const src=panel.querySelector("#src-zone");
+  src.addEventListener("dragover",e=>{e.preventDefault();src.style.background="var(--blue-bg)";});
+  src.addEventListener("dragleave",()=>src.style.background="");
+  src.addEventListener("drop",e=>{
+    e.preventDefault();src.style.background="";
+    if(dragFrom&&dragFrom!=="src"){delete placed[dragFrom];renderDrag(q,panel);}
+  });
+  document.getElementById("checkb").addEventListener("click",()=>{
+    let c=0;q.prompts.forEach(p=>{if(placed[p.id]===p.answer)c++;});
+    const tot=q.prompts.length;
+    scores[cur]=c/tot;submitted[cur]=true;
+    showBanner(c,tot);buildSidebar();
+  });
+  bindAct();
+}
+
+/* ── ORDER ─────────────────────────────────────────────── */
+function renderOrder(q,panel){
+  panel.innerHTML=`${topHtml(q)}
+  <div class="order-list" id="olist">
+    ${q.userOrder.map((id,idx)=>{
+      const it=q.items.find(x=>x.id===id);
+      return `<div class="order-item" draggable="true" data-id="${id}" data-idx="${idx}">
+        <div class="order-num">${idx+1}</div>
+        <span>${it.text}</span>
+      </div>`;
+    }).join("")}
+  </div>
+  <div class="result-banner" id="rb"></div>
+  ${actHtml()}`;
+
+  let dragSrc=null;
+  panel.querySelectorAll(".order-item").forEach(it=>{
+    it.addEventListener("dragstart",()=>{dragSrc=parseInt(it.dataset.idx);it.classList.add("dragging");});
+    it.addEventListener("dragend",()=>it.classList.remove("dragging"));
+    it.addEventListener("dragover",e=>{e.preventDefault();it.classList.add("drag-over");});
+    it.addEventListener("dragleave",()=>it.classList.remove("drag-over"));
+    it.addEventListener("drop",e=>{
+      e.preventDefault();it.classList.remove("drag-over");
+      const dest=parseInt(it.dataset.idx);
+      if(dragSrc!==null&&dragSrc!==dest){
+        const arr=q.userOrder;
+        const tmp=arr[dragSrc];arr[dragSrc]=arr[dest];arr[dest]=tmp;
+        renderOrder(q,panel);
+      }
+    });
+  });
+  document.getElementById("checkb").addEventListener("click",()=>{
+    let c=0;q.userOrder.forEach((id,i)=>{if(id===q.correctOrder[i])c++;});
+    const tot=q.correctOrder.length;
+    scores[cur]=c/tot;submitted[cur]=true;
+    showBanner(c,tot);buildSidebar();
+  });
+  bindAct();
+}
+
+/* ── TRUE/FALSE ────────────────────────────────────────── */
+function renderTF(q,panel){
+  panel.innerHTML=`${topHtml(q)}
+  <div class="tf-list">
+    ${q.statements.map((s,i)=>{
+      const ua=q.userAnswers[s.id];
+      return `<div class="tf-item">
+        <div class="tf-stmt"><span class="tf-num">${i+1}.</span>${s.text}</div>
+        <div class="tf-btns">
+          <button class="tf-btn ${ua===true?"sel-v":""}" data-sid="${s.id}" data-val="true">Vrai</button>
+          <button class="tf-btn ${ua===false?"sel-f":""}" data-sid="${s.id}" data-val="false">Faux</button>
+        </div>
+      </div>`;
+    }).join("")}
+  </div>
+  <div class="result-banner" id="rb"></div>
+  ${actHtml()}`;
+
+  panel.querySelectorAll(".tf-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      q.userAnswers[btn.dataset.sid]=btn.dataset.val==="true";
+      renderTF(q,panel);
+    });
+  });
+  document.getElementById("checkb").addEventListener("click",()=>{
+    let c=0;q.statements.forEach(s=>{if(q.userAnswers[s.id]===s.answer)c++;});
+    const tot=q.statements.length;
+    scores[cur]=c/tot;submitted[cur]=true;
+    showBanner(c,tot);buildSidebar();
+  });
+  bindAct();
+}
+
+/* ── MCQ (checkbox, one or many answers) ─────────────────── */
+function renderMCQ(q,panel){
+  const sel=q.userSelected; // array of ids
+  panel.innerHTML=`${topHtml(q)}
+  <div class="mcq-hint">${q.multi?"Plusieurs réponses sont possibles.":"Une seule réponse est correcte."}</div>
+  <div class="mcq-list">
+    ${q.options.map(o=>{
+      const isSel=sel.includes(o.id);
+      return `<div class="mcq-option ${isSel?"selected":""}" data-oid="${o.id}">
+        <div class="mcq-box"></div>
+        <div>${o.text}</div>
+      </div>`;
+    }).join("")}
+  </div>
+  <div class="result-banner" id="rb"></div>
+  ${actHtml()}`;
+
+  panel.querySelectorAll(".mcq-option").forEach(opt=>{
+    opt.addEventListener("click",()=>{
+      const oid=opt.dataset.oid;
+      if(q.multi){
+        const idx=sel.indexOf(oid);
+        if(idx>-1) sel.splice(idx,1); else sel.push(oid);
+      } else {
+        q.userSelected = sel.includes(oid) ? [] : [oid];
+      }
+      renderMCQ(q,panel);
+    });
+  });
+  document.getElementById("checkb").addEventListener("click",()=>{
+    const correct=q.options.filter(o=>o.correct).map(o=>o.id);
+    const cur_sel=q.userSelected;
+    let c=0, tot=correct.length;
+    correct.forEach(id=>{if(cur_sel.includes(id))c++;});
+    // penalize wrong selections
+    const wrongSel=cur_sel.filter(id=>!correct.includes(id)).length;
+    let fraction=Math.max(0,(c-wrongSel))/tot;
+    fraction=Math.min(1,fraction);
+    scores[cur]=fraction;submitted[cur]=true;
+    const rb=document.getElementById("rb");
+    rb.classList.add("show");
+    if(fraction===1){rb.className="result-banner show ok";rb.textContent=`Parfait ! Toutes les bonnes réponses sont sélectionnées (${c}/${tot}).`;}
+    else if(fraction>=0.5){rb.className="result-banner show partial";rb.textContent=`${c}/${tot} bonnes réponses identifiées (pénalité appliquée pour les choix incorrects).`;}
+    else{rb.className="result-banner show bad";rb.textContent=`${c}/${tot} bonnes réponses identifiées. Revoyez ce thème.`;}
+    buildSidebar();
+  });
+  bindAct();
+}
+
+/* ── BANNER ────────────────────────────────────────────── */
+function showBanner(c,tot){
+  const rb=document.getElementById("rb");
+  rb.classList.add("show");
+  if(c===tot){rb.className="result-banner show ok";rb.textContent=`Parfait ! Toutes les réponses sont correctes (${c}/${tot}).`;}
+  else if(c>=Math.ceil(tot/2)){rb.className="result-banner show partial";rb.textContent=`${c}/${tot} bonnes réponses. Vous pouvez mieux faire !`;}
+  else{rb.className="result-banner show bad";rb.textContent=`${c}/${tot} bonnes réponses. Révisez bien ce thème.`;}
+}
+
+/* ── FINAL SCORE ───────────────────────────────────────── */
+function showFinal(){
+  const total=scores.reduce((a,b)=>a+(b||0),0);
+  const pct=Math.round((total/Qs.length)*100);
+  const panel=document.getElementById("question-panel");
+
+  // topic-level breakdown (group by category if present)
+  const cats={};
+  Qs.forEach((q,i)=>{
+    const cat=q.category||q.topic;
+    if(!cats[cat]) cats[cat]={sum:0,count:0};
+    cats[cat].sum += (scores[i]||0);
+    cats[cat].count += 1;
+  });
+
+  panel.innerHTML=`<div class="final-wrap">
+    <div style="font-size:12px;color:var(--text3);margin-bottom:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;">Résultats finaux</div>
+    <div class="final-pct">${pct}%</div>
+    <div class="final-sub">${total.toFixed(1)} / ${Qs.length} points · ${pct>=70?"Certification validée ✓":"Score insuffisant — révisez et recommencez"}</div>
+    <div class="final-by-topic">
+      <h3>Score par catégorie</h3>
+      ${Object.entries(cats).map(([cat,v])=>{
+        const p=Math.round((v.sum/v.count)*100);
+        const col=p>=70?"var(--green)":p>=40?"var(--amber)":"var(--red)";
+        return `<div class="topic-row"><span>${cat}</span><span style="color:${col};">${p}%</span></div>`;
+      }).join("")}
+    </div>
+    <div class="final-grid">
+      ${scores.map((s,i)=>{
+        const p=Math.round((s||0)*100);
+        const col=p===100?"var(--green)":p>=50?"var(--amber)":"var(--red)";
+        return `<div class="final-cell"><div class="fc-q">Q${i+1}</div><div class="fc-s" style="color:${col};">${p}%</div></div>`;
+      }).join("")}
+    </div>
+    <button class="btn btn-primary" onclick="resetAll()">Recommencer l'examen</button>
+  </div>`;
+  buildSidebar();
+}
+
+function resetAll(){
+  cur=0;secs=3000;
+  submitted=new Array(Qs.length).fill(false);
+  scores=new Array(Qs.length).fill(null);
+  Qs.forEach(q=>{
+    if(q.type==="drag") q.userAnswers={};
+    else if(q.type==="tf") q.userAnswers={};
+    else if(q.type==="mcq") q.userSelected=[];
+    else { q.userOrder=[...q.correctOrder].sort(()=>Math.random()-.5); }
+  });
+  timerEl.classList.remove("urgent");
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
